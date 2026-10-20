@@ -16,6 +16,16 @@ export function createMembresia(data: MembresiaFormData): Promise<Membresia> {
     });
 }
 
-// Nota: el backend de FitClub no implementa PUT ni DELETE para Membresia
-// (decisión documentada: no está pedido por la ficha oficial del proyecto).
-// Por eso este service solo expone listar y crear; no hay actualizar/eliminar.
+export function updateMembresia(id: number, data: MembresiaFormData): Promise<Membresia> {
+    return apiClient.put<Membresia>(`/membresias/${id}`, {
+        tipo: data.tipo,
+        fechaInicio: data.fechaInicio,
+        fechaFin: data.fechaFin,
+        precio: Number(data.precio),
+        socioId: Number(data.socioId),
+    });
+}
+
+export function deleteMembresia(id: number): Promise<void> {
+    return apiClient.delete<void>(`/membresias/${id}`);
+}

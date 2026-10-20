@@ -21,7 +21,7 @@ function DashboardPage() {
     if (error) return <p role="alert">{error}</p>;
 
     return (
-        <div>
+        <div className="feature-page">
             <h1>Inicio</h1>
             <p>Bienvenido al panel de administración de FitClub.</p>
             <div className="metrics-grid">

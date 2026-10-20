@@ -7,6 +7,9 @@ import { SearchInput } from '../../../components/ui/SearchInput';
 import { SelectFilter } from '../../../components/ui/SelectFilter';
 import { Pagination } from '../../../components/ui/Pagination';
 import { EmptyState } from '../../../components/ui/EmptyState';
+import { ConfirmDialog } from '../../../components/ui/ConfirmDialog';
+import { deleteMembresia } from '../services/membresiaService';
+import type { Membresia } from '../models/Membresia';
 
 const PAGE_SIZE = 5;
 
@@ -24,6 +27,10 @@ function MembresiasPage() {
     const [search, setSearch] = useState('');
     const [tipoFiltro, setTipoFiltro] = useState('all');
     const [page, setPage] = useState(1);
+    const [membresiaEditando, setMembresiaEditando] = useState<Membresia | null>(null);
+    const [membresiaAEliminar, setMembresiaAEliminar] = useState<Membresia | null>(null);
+    const [eliminando, setEliminando] = useState(false);
+    const [errorEliminar, setErrorEliminar] = useState('');
 
     const cargando = cargandoMembresias || cargandoSocios;
     const error = errorMembresias || errorSocios;
@@ -50,10 +57,45 @@ function MembresiasPage() {
         setPage(1);
     }, [search, tipoFiltro]);
 
+    const handleMembresiaGuardada = () => {
+        setMembresiaEditando(null);
+        reload();
+    };
+
+    const handleEliminarClick = (membresia: Membresia) => {
+        setMembresiaAEliminar(membresia);
+        setErrorEliminar('');
+    };
+
+    const handleCancelarEliminar = () => {
+        setMembresiaAEliminar(null);
+        setErrorEliminar('');
+    };
+
+    const handleConfirmarEliminar = async () => {
+        if (!membresiaAEliminar) return;
+        setEliminando(true);
+        setErrorEliminar('');
+        try {
+            await deleteMembresia(membresiaAEliminar.id);
+            setMembresiaAEliminar(null);
+            reload();
+        } catch {
+            setErrorEliminar('Ocurrió un error al eliminar la membresía.');
+        } finally {
+            setEliminando(false);
+        }
+    };
+
     return (
-        <div>
+        <div className="feature-page">
             <h1>Membresías</h1>
-            <MembresiaForm socios={socios} onMembresiaCreada={reload} />
+            <MembresiaForm
+                socios={socios}
+                membresiaEditando={membresiaEditando}
+                onMembresiaGuardada={handleMembresiaGuardada}
+                onCancelarEdicion={() => setMembresiaEditando(null)}
+            />
             <SearchInput value={search} onChange={setSearch} placeholder="Buscar por tipo o socio..." />
             <SelectFilter label="Tipo" value={tipoFiltro} options={TIPOS} onChange={setTipoFiltro} />
             {cargando && <p>Cargando membresías...</p>}
@@ -63,10 +105,25 @@ function MembresiasPage() {
             )}
             {!cargando && !error && filteredMembresias.length > 0 && (
                 <>
-                    <MembresiaTable membresias={visibleMembresias} socios={socios} />
+                    <MembresiaTable
+                        membresias={visibleMembresias}
+                        socios={socios}
+                        onEditar={setMembresiaEditando}
+                        onEliminar={handleEliminarClick}
+                    />
                     <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
                 </>
             )}
+
+            <ConfirmDialog
+                open={membresiaAEliminar !== null}
+                title="Eliminar membresía"
+                message={`¿Seguro que quieres eliminar esta membresía (${membresiaAEliminar?.tipo})? Esta acción no se puede deshacer.`}
+                error={errorEliminar}
+                confirmando={eliminando}
+                onConfirm={handleConfirmarEliminar}
+                onCancel={handleCancelarEliminar}
+            />
         </div>
     );
 }

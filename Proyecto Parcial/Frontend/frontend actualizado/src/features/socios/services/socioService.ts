@@ -14,6 +14,14 @@ export function createSocio(data: SocioFormData): Promise<Socio> {
     });
 }
 
-// Nota: el backend de FitClub no implementa PUT ni DELETE para Socio
-// (decisión documentada: no está pedido por la ficha oficial del proyecto).
-// Por eso este service solo expone listar y crear; no hay actualizar/eliminar.
+export function updateSocio(id: number, data: SocioFormData): Promise<Socio> {
+    return apiClient.put<Socio>(`/socios/${id}`, {
+        nombre: data.nombre,
+        email: data.email,
+        telefono: data.telefono,
+    });
+}
+
+export function deleteSocio(id: number): Promise<void> {
+    return apiClient.delete<void>(`/socios/${id}`);
+}
