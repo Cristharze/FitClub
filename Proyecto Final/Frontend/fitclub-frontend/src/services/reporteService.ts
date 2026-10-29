@@ -1,7 +1,10 @@
-import { apiClient } from "./apiClient";
+import {
+    apiClient
+} from "./apiClient";
 
 import type {
-    ReporteOcupacionApi
+    ReporteOcupacionApi,
+    ReporteOcupacionClaseApi
 } from "../models/ApiModels";
 
 export const reporteService = {
@@ -13,6 +16,17 @@ export const reporteService = {
 
         return apiClient.get<ReporteOcupacionApi>(
             `/reportes/ocupacion/horario/${horarioId}`,
+            signal
+        );
+    },
+
+    obtenerOcupacionPorClase(
+        claseId: number,
+        signal?: AbortSignal
+    ): Promise<ReporteOcupacionClaseApi> {
+
+        return apiClient.get<ReporteOcupacionClaseApi>(
+            `/reportes/ocupacion/clase/${claseId}`,
             signal
         );
     }

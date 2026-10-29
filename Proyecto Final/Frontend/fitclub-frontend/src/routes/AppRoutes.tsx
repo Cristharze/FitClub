@@ -25,6 +25,9 @@ import LoginPage
 import DashboardPage
     from "../pages/DashboardPage";
 
+import UsuariosPage
+    from "../pages/UsuariosPage";
+
 import SociosPage
     from "../pages/SociosPage";
 
@@ -65,7 +68,9 @@ function LoginRoute() {
         cargandoSesion
     } = useAuth();
 
-    if (cargandoSesion) {
+    if (
+        cargandoSesion
+    ) {
 
         return (
             <main
@@ -78,7 +83,9 @@ function LoginRoute() {
         );
     }
 
-    if (usuario) {
+    if (
+        usuario
+    ) {
 
         return (
             <Navigate
@@ -88,7 +95,9 @@ function LoginRoute() {
         );
     }
 
-    return <LoginPage />;
+    return (
+        <LoginPage />
+    );
 }
 
 export default function AppRoutes() {
@@ -130,6 +139,23 @@ export default function AppRoutes() {
                                 <ForbiddenPage />
                             }
                         />
+
+                        <Route
+                            element={
+                                <ProtectedRoute
+                                    roles={
+                                        PERMISOS_RUTA.usuarios
+                                    }
+                                />
+                            }
+                        >
+                            <Route
+                                path="usuarios"
+                                element={
+                                    <UsuariosPage />
+                                }
+                            />
+                        </Route>
 
                         <Route
                             element={

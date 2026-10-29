@@ -15,6 +15,10 @@ export const PERMISOS_RUTA = {
     dashboard:
     TODOS_LOS_ROLES,
 
+    usuarios: [
+        "ADMINISTRADOR"
+    ],
+
     socios: [
         "ADMINISTRADOR",
         "RECEPCION"
@@ -80,6 +84,13 @@ export const MENU_ITEMS:
         label: "Dashboard",
         roles:
         PERMISOS_RUTA.dashboard
+    },
+
+    {
+        path: "/usuarios",
+        label: "Usuarios",
+        roles:
+        PERMISOS_RUTA.usuarios
     },
 
     {
@@ -151,6 +162,7 @@ export const MENU_ITEMS:
         roles:
         PERMISOS_RUTA.reportes
     }
+
 ];
 
 export function tienePermiso(

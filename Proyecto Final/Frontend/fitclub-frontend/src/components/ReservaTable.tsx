@@ -18,12 +18,20 @@ import {
 } from "./ui/StatusBadge";
 
 interface ReservaTableProps {
-    reservas: ReservaApi[];
-    horarios: HorarioApi[];
-    clases: ClaseApi[];
-    socios: SocioApi[];
+    reservas:
+        ReservaApi[];
 
-    mostrarSocio: boolean;
+    horarios:
+        HorarioApi[];
+
+    clases:
+        ClaseApi[];
+
+    socios:
+        SocioApi[];
+
+    mostrarSocio:
+        boolean;
 
     procesandoId:
         number | null;
@@ -126,6 +134,7 @@ export default function ReservaTable({
                     <th>
                         Cancelación tardía
                     </th>
+                    <th>Auditoría</th>
                     <th>Acciones</th>
 
                 </tr>
@@ -168,40 +177,52 @@ export default function ReservaTable({
                                 {mostrarSocio && (
 
                                     <td>
+
                                         {
                                             socio?.nombre ??
                                             `Socio #${reserva.socioId}`
                                         }
+
                                     </td>
 
                                 )}
 
                                 <td>
+
                                     {
                                         clase?.nombre ??
                                         "Clase no encontrada"
                                     }
+
                                 </td>
 
                                 <td>
+
                                     {
                                         horario?.fecha ??
                                         "—"
                                     }
+
                                 </td>
 
                                 <td>
-                                    {horario
-                                        ? `${horario.horaInicio.slice(0, 5)} - ${horario.horaFin.slice(0, 5)}`
-                                        : "—"}
+
+                                    {
+                                        horario
+                                            ? `${horario.horaInicio.slice(0, 5)} - ${horario.horaFin.slice(0, 5)}`
+                                            : "—"
+                                    }
+
                                 </td>
 
                                 <td>
+
                                     {
                                         fechaHora(
                                             reserva.fechaReserva
                                         )
                                     }
+
                                 </td>
 
                                 <td>
@@ -222,61 +243,102 @@ export default function ReservaTable({
 
                                 <td>
 
-                                    {reserva.estado ===
-                                    "CANCELADA" ? (
+                                    {
+                                        reserva.estado ===
+                                        "CANCELADA"
+                                            ? (
 
-                                        <StatusBadge
-                                            label={
-                                                reserva.cancelacionTardia
-                                                    ? "Sí"
-                                                    : "No"
-                                            }
-                                            tone={
-                                                reserva.cancelacionTardia
-                                                    ? "warning"
-                                                    : "neutral"
-                                            }
-                                        />
+                                                <StatusBadge
+                                                    label={
+                                                        reserva.cancelacionTardia
+                                                            ? "Sí"
+                                                            : "No"
+                                                    }
+                                                    tone={
+                                                        reserva.cancelacionTardia
+                                                            ? "warning"
+                                                            : "neutral"
+                                                    }
+                                                />
 
-                                    ) : (
-
-                                        "—"
-
-                                    )}
+                                            )
+                                            : "—"
+                                    }
 
                                 </td>
 
                                 <td>
 
-                                    {reserva.estado ===
-                                    "ACTIVA" ? (
+                                    <div>
 
-                                        <Button
-                                            type="button"
-                                            variant="danger"
-                                            disabled={
-                                                procesandoId !==
-                                                null
-                                            }
-                                            onClick={() =>
-                                                onCancelar(
-                                                    reserva
-                                                )
-                                            }
-                                        >
+                                        <strong>
+                                            Registrado por:
+                                        </strong>
 
-                                            {procesandoId ===
-                                            reserva.id
-                                                ? "Cancelando..."
-                                                : "Cancelar"}
+                                        {" "}
 
-                                        </Button>
+                                        {
+                                            reserva.usuarioRegistro ??
+                                            "—"
+                                        }
 
-                                    ) : (
+                                    </div>
 
-                                        "Sin acciones"
+                                    {
+                                        reserva.usuarioCancelacion && (
 
-                                    )}
+                                            <div>
+
+                                                <strong>
+                                                    Cancelado por:
+                                                </strong>
+
+                                                {" "}
+
+                                                {
+                                                    reserva.usuarioCancelacion
+                                                }
+
+                                            </div>
+
+                                        )
+                                    }
+
+                                </td>
+
+                                <td>
+
+                                    {
+                                        reserva.estado ===
+                                        "ACTIVA"
+                                            ? (
+
+                                                <Button
+                                                    type="button"
+                                                    variant="danger"
+                                                    disabled={
+                                                        procesandoId !==
+                                                        null
+                                                    }
+                                                    onClick={() =>
+                                                        onCancelar(
+                                                            reserva
+                                                        )
+                                                    }
+                                                >
+
+                                                    {
+                                                        procesandoId ===
+                                                        reserva.id
+                                                            ? "Cancelando..."
+                                                            : "Cancelar"
+                                                    }
+
+                                                </Button>
+
+                                            )
+                                            : "Sin acciones"
+                                    }
 
                                 </td>
 

@@ -54,22 +54,44 @@ const reservas = [
         horarioClaseId: 20,
         fechaReserva:
             "2026-10-10T10:00:00",
+
         estado:
             "ACTIVA" as const,
-        fechaCancelacion: null,
-        cancelacionTardia: false
+
+        fechaCancelacion:
+            null,
+
+        cancelacionTardia:
+            false,
+
+        usuarioRegistro:
+            "admin@fitclub.com",
+
+        usuarioCancelacion:
+            null
     },
+
     {
         id: 101,
         socioId: 1,
         horarioClaseId: 20,
         fechaReserva:
             "2026-10-10T11:00:00",
+
         estado:
             "CANCELADA" as const,
+
         fechaCancelacion:
             "2026-10-11T10:00:00",
-        cancelacionTardia: false
+
+        cancelacionTardia:
+            false,
+
+        usuarioRegistro:
+            "admin@fitclub.com",
+
+        usuarioCancelacion:
+            "admin@fitclub.com"
     }
 ];
 
@@ -89,11 +111,18 @@ describe(
                         asistencias={[
                             {
                                 id: 50,
+
                                 reservaClaseId:
                                     100,
+
                                 fechaRegistro:
                                     "2026-10-15T10:30:00",
-                                presente: true
+
+                                presente:
+                                    true,
+
+                                usuarioRegistro:
+                                    "instructor@fitclub.com"
                             }
                         ]}
                         socios={

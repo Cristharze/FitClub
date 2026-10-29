@@ -15,11 +15,20 @@ import {
 } from "./ui/StatusBadge";
 
 interface AsistenciaTableProps {
-    asistencias: AsistenciaApi[];
-    reservas: ReservaApi[];
-    socios: SocioApi[];
-    horarios: HorarioApi[];
-    clases: ClaseApi[];
+    asistencias:
+        AsistenciaApi[];
+
+    reservas:
+        ReservaApi[];
+
+    socios:
+        SocioApi[];
+
+    horarios:
+        HorarioApi[];
+
+    clases:
+        ClaseApi[];
 }
 
 function fechaHora(
@@ -115,6 +124,7 @@ export default function AsistenciaTable({
                     <th>Fecha clase</th>
                     <th>Registro</th>
                     <th>Resultado</th>
+                    <th>Registrado por</th>
                 </tr>
 
                 </thead>
@@ -158,12 +168,11 @@ export default function AsistenciaTable({
                             >
 
                                 <td>
-                                    {
-                                        asistencia.id
-                                    }
+                                    {asistencia.id}
                                 </td>
 
                                 <td>
+
                                     {
                                         socio?.nombre ??
                                         (
@@ -172,28 +181,35 @@ export default function AsistenciaTable({
                                                 : "Reserva no encontrada"
                                         )
                                     }
+
                                 </td>
 
                                 <td>
+
                                     {
                                         clase?.nombre ??
                                         "—"
                                     }
+
                                 </td>
 
                                 <td>
+
                                     {
                                         horario?.fecha ??
                                         "—"
                                     }
+
                                 </td>
 
                                 <td>
+
                                     {
                                         fechaHora(
                                             asistencia.fechaRegistro
                                         )
                                     }
+
                                 </td>
 
                                 <td>
@@ -210,6 +226,15 @@ export default function AsistenciaTable({
                                                 : "warning"
                                         }
                                     />
+
+                                </td>
+
+                                <td>
+
+                                    {
+                                        asistencia.usuarioRegistro ??
+                                        "—"
+                                    }
 
                                 </td>
 

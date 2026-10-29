@@ -69,6 +69,9 @@ export interface ReservaApi {
     estado: EstadoReserva;
     fechaCancelacion: string | null;
     cancelacionTardia: boolean;
+
+    usuarioRegistro: string | null;
+    usuarioCancelacion: string | null;
 }
 
 export interface ReservaRequest {
@@ -85,6 +88,8 @@ export interface AsistenciaApi {
     reservaClaseId: number;
     fechaRegistro: string;
     presente: boolean;
+
+    usuarioRegistro: string | null;
 }
 
 export interface AsistenciaRequest {
@@ -97,6 +102,16 @@ export interface ReporteOcupacionApi {
     claseId: number;
     clase: string;
     cupoMaximo: number;
+    reservasActivas: number;
+    cuposDisponibles: number;
+    porcentajeOcupacion: number;
+}
+
+export interface ReporteOcupacionClaseApi {
+    claseId: number;
+    clase: string;
+    cantidadHorarios: number;
+    cupoTotal: number;
     reservasActivas: number;
     cuposDisponibles: number;
     porcentajeOcupacion: number;
