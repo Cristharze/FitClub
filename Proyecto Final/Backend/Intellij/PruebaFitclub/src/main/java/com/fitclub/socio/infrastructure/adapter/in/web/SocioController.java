@@ -80,4 +80,10 @@ public class SocioController {
 
         return SocioWebMapper.toResponseDTO(socio);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+        socioUseCase.eliminar(id);
+        return ResponseEntity.noContent().build();
+    }
 }

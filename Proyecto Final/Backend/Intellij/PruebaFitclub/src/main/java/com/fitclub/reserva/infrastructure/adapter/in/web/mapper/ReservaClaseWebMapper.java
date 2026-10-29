@@ -5,9 +5,12 @@ import com.fitclub.reserva.infrastructure.adapter.in.web.dto.ReservaClaseRequest
 import com.fitclub.reserva.infrastructure.adapter.in.web.dto.ReservaClaseResponseDTO;
 
 public final class ReservaClaseWebMapper {
+
     private ReservaClaseWebMapper() {}
 
-    public static ReservaClase toDomain(ReservaClaseRequestDTO dto) {
+    public static ReservaClase toDomain(
+            ReservaClaseRequestDTO dto) {
+
         return new ReservaClase(
                 null,
                 dto.getSocioId(),
@@ -15,11 +18,15 @@ public final class ReservaClaseWebMapper {
                 null,
                 null,
                 null,
-                false
+                false,
+                null,
+                null
         );
     }
 
-    public static ReservaClaseResponseDTO toResponseDTO(ReservaClase reserva) {
+    public static ReservaClaseResponseDTO toResponseDTO(
+            ReservaClase reserva) {
+
         return new ReservaClaseResponseDTO(
                 reserva.getId(),
                 reserva.getSocioId(),
@@ -27,7 +34,9 @@ public final class ReservaClaseWebMapper {
                 reserva.getFechaReserva(),
                 reserva.getEstado(),
                 reserva.getFechaCancelacion(),
-                reserva.getCancelacionTardia()
+                reserva.getCancelacionTardia(),
+                reserva.getUsuarioRegistro(),
+                reserva.getUsuarioCancelacion()
         );
     }
 }

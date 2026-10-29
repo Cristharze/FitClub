@@ -71,6 +71,27 @@ public class MembresiaController {
         );
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<MembresiaResponseDTO> actualizar(
+            @PathVariable Long id,
+            @Valid @RequestBody MembresiaRequestDTO request) {
+
+        Membresia membresia = membresiaUseCase.actualizar(
+                id,
+                MembresiaWebMapper.toDomain(request)
+        );
+
+        return ResponseEntity.ok(
+                MembresiaWebMapper.toResponseDTO(membresia)
+        );
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+        membresiaUseCase.eliminar(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @PatchMapping("/{id}/suspender")
     public ResponseEntity<MembresiaResponseDTO> suspender(
             @PathVariable Long id) {

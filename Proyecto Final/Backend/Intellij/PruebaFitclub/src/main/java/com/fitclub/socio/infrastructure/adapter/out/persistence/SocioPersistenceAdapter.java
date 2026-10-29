@@ -21,8 +21,17 @@ public class SocioPersistenceAdapter implements SocioRepositoryPort {
 
     @Override
     public Socio guardar(Socio socio) {
-        SocioJpaEntity guardado = repository.save(SocioPersistenceMapper.toEntity(socio));
+        SocioJpaEntity guardado = repository.save(
+                SocioPersistenceMapper.toEntity(socio)
+        );
+
         return SocioPersistenceMapper.toDomain(guardado);
+    }
+
+    @Override
+    public void eliminarPorId(Long id) {
+        repository.deleteById(id);
+        repository.flush();
     }
 
     @Override

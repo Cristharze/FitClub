@@ -8,6 +8,7 @@ import java.util.Optional;
 
 public interface InstructorRepositoryPort {
     Instructor guardar(Instructor instructor);
+    void eliminarPorId(Long id);
     List<Instructor> listar();
     Optional<Instructor> buscarPorId(Long id);
     Pagina<Instructor> buscar(String texto, int pagina, int tamanio);

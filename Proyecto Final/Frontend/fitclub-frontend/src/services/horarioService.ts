@@ -52,5 +52,14 @@ export const horarioService = {
             `/horarios/${id}`,
             datos
         );
+    },
+
+    eliminar(
+        id: number
+    ): Promise<void> {
+        return apiClient.delete<void>(
+            `/horarios/${id}`
+        );
     }
+
 };

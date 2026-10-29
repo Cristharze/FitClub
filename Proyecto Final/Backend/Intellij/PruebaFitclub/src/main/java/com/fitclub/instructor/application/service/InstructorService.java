@@ -4,10 +4,10 @@ import com.fitclub.instructor.application.port.in.InstructorUseCase;
 import com.fitclub.instructor.application.port.out.InstructorRepositoryPort;
 import com.fitclub.instructor.domain.exception.InstructorNoEncontradoException;
 import com.fitclub.instructor.domain.model.Instructor;
+import com.fitclub.shared.domain.model.Pagina;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.fitclub.shared.domain.model.Pagina;
 
 import java.util.List;
 import java.util.Optional;
@@ -36,6 +36,15 @@ public class InstructorService implements InstructorUseCase {
         existente.setEspecialidad(instructor.getEspecialidad());
 
         return repository.guardar(existente);
+    }
+
+    @Override
+    @Transactional
+    public void eliminar(Long id) {
+        repository.buscarPorId(id)
+                .orElseThrow(() -> new InstructorNoEncontradoException(id));
+
+        repository.eliminarPorId(id);
     }
 
     @Override

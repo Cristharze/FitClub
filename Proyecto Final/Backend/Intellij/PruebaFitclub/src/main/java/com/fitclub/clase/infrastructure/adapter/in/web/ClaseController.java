@@ -69,4 +69,10 @@ public class ClaseController {
 
         return ClaseWebMapper.toResponseDTO(clase);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+        useCase.eliminar(id);
+        return ResponseEntity.noContent().build();
+    }
 }

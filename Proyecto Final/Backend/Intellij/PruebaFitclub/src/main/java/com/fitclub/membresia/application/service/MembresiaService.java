@@ -66,6 +66,76 @@ public class MembresiaService implements MembresiaUseCase {
 
     @Override
     @Transactional
+    public Membresia actualizar(Long id, Membresia membresia) {
+        actualizarVencidas();
+
+        var existente = repository.buscarPorId(id)
+                .orElseThrow(() ->
+                        new MembresiaNoEncontradaException(id));
+
+        if (existente.getEstado() == EstadoMembresia.CANCELADA) {
+            throw new CambioEstadoMembresiaInvalidoException(
+                    "Una membresía CANCELADA no puede modificarse"
+            );
+        }
+
+        if (existente.getEstado() == EstadoMembresia.VENCIDA) {
+            throw new CambioEstadoMembresiaInvalidoException(
+                    "Una membresía VENCIDA no puede modificarse"
+            );
+        }
+
+        socioUseCase.buscarPorId(membresia.getSocioId())
+                .orElseThrow(() ->
+                        new SocioNoEncontradoException(
+                                membresia.getSocioId()
+                        ));
+
+        var plan = planUseCase.buscarPorId(membresia.getPlanId())
+                .orElseThrow(() ->
+                        new PlanNoEncontradoException(
+                                membresia.getPlanId()
+                        ));
+
+        existente.setSocioId(membresia.getSocioId());
+        existente.setPlanId(membresia.getPlanId());
+        existente.setFechaInicio(membresia.getFechaInicio());
+        existente.setFechaFin(
+                membresia.getFechaInicio()
+                        .plusDays(plan.getDuracionDias())
+        );
+
+        return repository.guardar(existente);
+    }
+
+    @Override
+    @Transactional
+    public void eliminar(Long id) {
+        actualizarVencidas();
+
+        var membresia = repository.buscarPorId(id)
+                .orElseThrow(() ->
+                        new MembresiaNoEncontradaException(id));
+
+        if (membresia.getEstado() == EstadoMembresia.CANCELADA) {
+            return;
+        }
+
+        EstadoMembresia estadoAnterior = membresia.getEstado();
+        membresia.setEstado(EstadoMembresia.CANCELADA);
+
+        Membresia guardada = repository.guardar(membresia);
+
+        registrarHistorial(
+                guardada,
+                estadoAnterior,
+                "Membresía eliminada lógicamente mediante DELETE",
+                usuarioActualUseCase.obtener().getEmail()
+        );
+    }
+
+    @Override
+    @Transactional
     public List<Membresia> listar() {
         actualizarVencidas();
         return repository.listar();

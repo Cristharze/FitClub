@@ -1,4 +1,6 @@
-import { useMemo } from "react";
+import {
+    useMemo
+} from "react";
 
 import type {
     ClaseApi,
@@ -6,7 +8,9 @@ import type {
     InstructorApi
 } from "../models/ApiModels";
 
-import { Button } from "./ui/Button";
+import {
+    Button
+} from "./ui/Button";
 
 interface HorarioTableProps {
     horarios: HorarioApi[];
@@ -14,10 +18,18 @@ interface HorarioTableProps {
     instructores: InstructorApi[];
 
     puedeEditar: boolean;
+    puedeEliminar: boolean;
 
-    onEditar: (id: number) => void;
+    onEditar:
+        (id: number) => void;
+
+    onEliminar:
+        (horario: HorarioApi) => void;
 
     cargandoDetalle: boolean;
+
+    eliminandoId:
+        number | null;
 }
 
 export default function HorarioTable({
@@ -25,35 +37,40 @@ export default function HorarioTable({
                                          clases,
                                          instructores,
                                          puedeEditar,
+                                         puedeEliminar,
                                          onEditar,
-                                         cargandoDetalle
+                                         onEliminar,
+                                         cargandoDetalle,
+                                         eliminandoId
                                      }: HorarioTableProps) {
 
-    const clasesPorId = useMemo(
-        () =>
-            new Map(
-                clases.map(
-                    (clase) => [
-                        clase.id,
-                        clase
-                    ]
-                )
-            ),
-        [clases]
-    );
+    const clasesPorId =
+        useMemo(
+            () =>
+                new Map(
+                    clases.map(
+                        (clase) => [
+                            clase.id,
+                            clase
+                        ]
+                    )
+                ),
+            [clases]
+        );
 
-    const instructoresPorId = useMemo(
-        () =>
-            new Map(
-                instructores.map(
-                    (instructor) => [
-                        instructor.id,
-                        instructor
-                    ]
-                )
-            ),
-        [instructores]
-    );
+    const instructoresPorId =
+        useMemo(
+            () =>
+                new Map(
+                    instructores.map(
+                        (instructor) => [
+                            instructor.id,
+                            instructor
+                        ]
+                    )
+                ),
+            [instructores]
+        );
 
     return (
         <div className="horarios-table-wrapper">
@@ -63,6 +80,7 @@ export default function HorarioTable({
                 <thead>
 
                 <tr>
+
                     <th>ID</th>
                     <th>Clase</th>
                     <th>Instructor</th>
@@ -70,86 +88,145 @@ export default function HorarioTable({
                     <th>Inicio</th>
                     <th>Fin</th>
 
-                    {puedeEditar && (
-                        <th>Acciones</th>
-                    )}
+                    {
+                        (
+                            puedeEditar ||
+                            puedeEliminar
+                        ) && (
+                            <th>
+                                Acciones
+                            </th>
+                        )
+                    }
+
                 </tr>
 
                 </thead>
 
                 <tbody>
 
-                {horarios.map((horario) => {
+                {horarios.map(
+                    (horario) => {
 
-                    const clase =
-                        clasesPorId.get(
-                            horario.claseId
-                        );
+                        const clase =
+                            clasesPorId.get(
+                                horario.claseId
+                            );
 
-                    const instructor =
-                        instructoresPorId.get(
-                            horario.instructorId
-                        );
+                        const instructor =
+                            instructoresPorId.get(
+                                horario.instructorId
+                            );
 
-                    return (
-                        <tr key={horario.id}>
-
-                            <td>
-                                {horario.id}
-                            </td>
-
-                            <td>
-                                {
-                                    clase?.nombre ??
-                                    `Clase #${horario.claseId}`
+                        return (
+                            <tr
+                                key={
+                                    horario.id
                                 }
-                            </td>
+                            >
 
-                            <td>
-                                {
-                                    instructor?.nombre ??
-                                    `Instructor #${horario.instructorId}`
-                                }
-                            </td>
-
-                            <td>
-                                {horario.fecha}
-                            </td>
-
-                            <td>
-                                {horario.horaInicio}
-                            </td>
-
-                            <td>
-                                {horario.horaFin}
-                            </td>
-
-                            {puedeEditar && (
+                                <td>
+                                    {horario.id}
+                                </td>
 
                                 <td>
 
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        disabled={
-                                            cargandoDetalle
-                                        }
-                                        onClick={() =>
-                                            onEditar(
-                                                horario.id
-                                            )
-                                        }
-                                    >
-                                        Editar
-                                    </Button>
+                                    {
+                                        clase?.nombre ??
+                                        `Clase #${horario.claseId}`
+                                    }
 
                                 </td>
 
-                            )}
+                                <td>
 
-                        </tr>
-                    );
-                })}
+                                    {
+                                        instructor?.nombre ??
+                                        `Instructor #${horario.instructorId}`
+                                    }
+
+                                </td>
+
+                                <td>
+                                    {horario.fecha}
+                                </td>
+
+                                <td>
+                                    {horario.horaInicio}
+                                </td>
+
+                                <td>
+                                    {horario.horaFin}
+                                </td>
+
+                                {
+                                    (
+                                        puedeEditar ||
+                                        puedeEliminar
+                                    ) && (
+
+                                        <td>
+
+                                            <div className="module-toolbar__actions">
+
+                                                {puedeEditar && (
+
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        disabled={
+                                                            cargandoDetalle ||
+                                                            eliminandoId !== null
+                                                        }
+                                                        onClick={() =>
+                                                            onEditar(
+                                                                horario.id
+                                                            )
+                                                        }
+                                                    >
+                                                        Editar
+                                                    </Button>
+
+                                                )}
+
+                                                {puedeEliminar && (
+
+                                                    <Button
+                                                        type="button"
+                                                        variant="danger"
+                                                        disabled={
+                                                            cargandoDetalle ||
+                                                            eliminandoId !== null
+                                                        }
+                                                        onClick={() =>
+                                                            onEliminar(
+                                                                horario
+                                                            )
+                                                        }
+                                                    >
+
+                                                        {
+                                                            eliminandoId ===
+                                                            horario.id
+                                                                ? "Eliminando..."
+                                                                : "Eliminar"
+                                                        }
+
+                                                    </Button>
+
+                                                )}
+
+                                            </div>
+
+                                        </td>
+
+                                    )
+                                }
+
+                            </tr>
+                        );
+                    }
+                )}
 
                 </tbody>
 

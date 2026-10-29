@@ -6,9 +6,14 @@ import com.fitclub.reserva.infrastructure.adapter.out.persistence.entity.Reserva
 import com.fitclub.socio.infrastructure.adapter.out.persistence.entity.SocioJpaEntity;
 
 public final class ReservaClasePersistenceMapper {
+
     private ReservaClasePersistenceMapper() {}
 
-    public static ReservaClaseJpaEntity toEntity(ReservaClase reserva, SocioJpaEntity socio, HorarioClaseJpaEntity horario) {
+    public static ReservaClaseJpaEntity toEntity(
+            ReservaClase reserva,
+            SocioJpaEntity socio,
+            HorarioClaseJpaEntity horario) {
+
         return new ReservaClaseJpaEntity(
                 reserva.getId(),
                 socio,
@@ -16,11 +21,15 @@ public final class ReservaClasePersistenceMapper {
                 reserva.getFechaReserva(),
                 reserva.getEstado(),
                 reserva.getFechaCancelacion(),
-                reserva.getCancelacionTardia()
+                reserva.getCancelacionTardia(),
+                reserva.getUsuarioRegistro(),
+                reserva.getUsuarioCancelacion()
         );
     }
 
-    public static ReservaClase toDomain(ReservaClaseJpaEntity entity) {
+    public static ReservaClase toDomain(
+            ReservaClaseJpaEntity entity) {
+
         return new ReservaClase(
                 entity.getId(),
                 entity.getSocio().getId(),
@@ -28,7 +37,9 @@ public final class ReservaClasePersistenceMapper {
                 entity.getFechaReserva(),
                 entity.getEstado(),
                 entity.getFechaCancelacion(),
-                entity.getCancelacionTardia()
+                entity.getCancelacionTardia(),
+                entity.getUsuarioRegistro(),
+                entity.getUsuarioCancelacion()
         );
     }
 }

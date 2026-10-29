@@ -22,6 +22,10 @@ import {
 } from "../components/ui/Button";
 
 import {
+    ConfirmDialog
+} from "../components/ui/ConfirmDialog";
+
+import {
     EmptyState
 } from "../components/ui/EmptyState";
 
@@ -144,6 +148,22 @@ export default function HorariosPage() {
         useState(false);
 
     const [
+        eliminandoId,
+        setEliminandoId
+    ] =
+        useState<number | null>(
+            null
+        );
+
+    const [
+        pendingDelete,
+        setPendingDelete
+    ] =
+        useState<HorarioApi | null>(
+            null
+        );
+
+    const [
         mostrarFormulario,
         setMostrarFormulario
     ] =
@@ -260,9 +280,7 @@ export default function HorariosPage() {
 
                 if (
                     !ignore &&
-                    !isAbortError(
-                        err
-                    )
+                    !isAbortError(err)
                 ) {
 
                     setErrorCatalogos(
@@ -348,9 +366,7 @@ export default function HorariosPage() {
 
                 if (
                     !ignore &&
-                    !isAbortError(
-                        err
-                    )
+                    !isAbortError(err)
                 ) {
 
                     setErrorOperacion(
@@ -398,9 +414,7 @@ export default function HorariosPage() {
         const timer =
             window.setTimeout(
                 () =>
-                    setMensaje(
-                        ""
-                    ),
+                    setMensaje(""),
                 2500
             );
 
@@ -409,15 +423,11 @@ export default function HorariosPage() {
                 timer
             );
 
-    }, [
-        mensaje
-    ]);
+    }, [mensaje]);
 
     useEffect(() => {
 
-        setPage(
-            1
-        );
+        setPage(1);
 
     }, [
         search,
@@ -437,9 +447,7 @@ export default function HorariosPage() {
                         ]
                     )
                 ),
-            [
-                clases
-            ]
+            [clases]
         );
 
     const instructoresPorId =
@@ -453,9 +461,7 @@ export default function HorariosPage() {
                         ]
                     )
                 ),
-            [
-                instructores
-            ]
+            [instructores]
         );
 
     const horariosFiltrados =
@@ -480,22 +486,12 @@ export default function HorariosPage() {
                         );
 
                     const texto = [
-
-                        clase?.nombre ??
-                        "",
-
-                        instructor?.nombre ??
-                        "",
-
-                        instructor?.especialidad ??
-                        "",
-
+                        clase?.nombre ?? "",
+                        instructor?.nombre ?? "",
+                        instructor?.especialidad ?? "",
                         horario.fecha,
-
                         horario.horaInicio,
-
                         horario.horaFin
-
                     ]
                         .join(" ")
                         .toLowerCase();
@@ -593,9 +589,7 @@ export default function HorariosPage() {
 
     function nuevoHorario() {
 
-        if (
-            !puedeAdministrar
-        ) {
+        if (!puedeAdministrar) {
             return;
         }
 
@@ -611,17 +605,9 @@ export default function HorariosPage() {
             true
         );
 
-        setErrorOperacion(
-            ""
-        );
-
-        setErrorHorarios(
-            ""
-        );
-
-        setMensaje(
-            ""
-        );
+        setErrorOperacion("");
+        setErrorHorarios("");
+        setMensaje("");
     }
 
     function editarHorario(
@@ -631,18 +617,14 @@ export default function HorariosPage() {
         if (
             !puedeAdministrar ||
             cargandoDetalle ||
-            guardando
+            guardando ||
+            eliminandoId !== null
         ) {
             return;
         }
 
-        setErrorOperacion(
-            ""
-        );
-
-        setMensaje(
-            ""
-        );
+        setErrorOperacion("");
+        setMensaje("");
 
         setHorarioIdEditar(
             id
@@ -650,22 +632,17 @@ export default function HorariosPage() {
     }
 
     async function guardarHorario(
-        datos:
-        HorarioRequest
+        datos: HorarioRequest
     ) {
 
-        if (
-            !puedeAdministrar
-        ) {
+        if (!puedeAdministrar) {
 
             throw new Error(
                 "Solo ADMINISTRADOR puede crear o editar horarios."
             );
         }
 
-        if (
-            guardando
-        ) {
+        if (guardando) {
             return;
         }
 
@@ -679,9 +656,7 @@ export default function HorariosPage() {
 
         try {
 
-            if (
-                horarioEditar
-            ) {
+            if (horarioEditar) {
 
                 const actualizado =
                     await horarioService
@@ -755,11 +730,103 @@ export default function HorariosPage() {
         }
     }
 
-    function cancelarFormulario() {
+    function solicitarEliminar(
+        horario: HorarioApi
+    ) {
+
+        if (!puedeAdministrar) {
+            return;
+        }
+
+        setPendingDelete(
+            horario
+        );
+
+        setErrorOperacion("");
+        setMensaje("");
+    }
+
+    async function confirmarEliminar() {
 
         if (
-            guardando
+            !pendingDelete ||
+            !puedeAdministrar
         ) {
+            return;
+        }
+
+        const horario =
+            pendingDelete;
+
+        setEliminandoId(
+            horario.id
+        );
+
+        setErrorOperacion(
+            ""
+        );
+
+        try {
+
+            await horarioService
+                .eliminar(
+                    horario.id
+                );
+
+            setHorarios(
+                (actuales) =>
+                    actuales.filter(
+                        (item) =>
+                            item.id !==
+                            horario.id
+                    )
+            );
+
+            if (
+                horarioEditar?.id ===
+                horario.id
+            ) {
+
+                setHorarioIdEditar(
+                    null
+                );
+
+                setHorarioEditar(
+                    null
+                );
+
+                setMostrarFormulario(
+                    false
+                );
+            }
+
+            setPendingDelete(
+                null
+            );
+
+            setMensaje(
+                "Horario eliminado correctamente."
+            );
+
+        } catch (err) {
+
+            setErrorOperacion(
+                err instanceof Error
+                    ? err.message
+                    : "No se pudo eliminar el horario."
+            );
+
+        } finally {
+
+            setEliminandoId(
+                null
+            );
+        }
+    }
+
+    function cancelarFormulario() {
+
+        if (guardando) {
             return;
         }
 
@@ -802,7 +869,8 @@ export default function HorariosPage() {
                         disabled={
                             cargando ||
                             guardando ||
-                            cargandoDetalle
+                            cargandoDetalle ||
+                            eliminandoId !== null
                         }
                         onClick={
                             reload
@@ -818,7 +886,8 @@ export default function HorariosPage() {
                             disabled={
                                 cargando ||
                                 guardando ||
-                                cargandoDetalle
+                                cargandoDetalle ||
+                                eliminandoId !== null
                             }
                             onClick={
                                 nuevoHorario
@@ -957,14 +1026,10 @@ export default function HorariosPage() {
                                 label:
                                     "Todas las clases"
                             },
-
                             ...clases.map(
                                 (clase) => ({
                                     value:
-                                        String(
-                                            clase.id
-                                        ),
-
+                                        String(clase.id),
                                     label:
                                     clase.nombre
                                 })
@@ -986,14 +1051,10 @@ export default function HorariosPage() {
                                 label:
                                     "Todos los instructores"
                             },
-
                             ...instructores.map(
                                 (instructor) => ({
                                     value:
-                                        String(
-                                            instructor.id
-                                        ),
-
+                                        String(instructor.id),
                                     label:
                                     instructor.nombre
                                 })
@@ -1011,9 +1072,7 @@ export default function HorariosPage() {
                             <SelectFilter
                                 label="Registros por página"
                                 value={
-                                    String(
-                                        pageSize
-                                    )
+                                    String(pageSize)
                                 }
                                 options={[
                                     {
@@ -1032,9 +1091,7 @@ export default function HorariosPage() {
                                 onChange={
                                     (value) =>
                                         setPageSize(
-                                            Number(
-                                                value
-                                            )
+                                            Number(value)
                                         )
                                 }
                             />
@@ -1091,12 +1148,21 @@ export default function HorariosPage() {
                         puedeEditar={
                             puedeAdministrar
                         }
+                        puedeEliminar={
+                            puedeAdministrar
+                        }
                         onEditar={
                             editarHorario
+                        }
+                        onEliminar={
+                            solicitarEliminar
                         }
                         cargandoDetalle={
                             cargandoDetalle ||
                             guardando
+                        }
+                        eliminandoId={
+                            eliminandoId
                         }
                     />
 
@@ -1129,12 +1195,21 @@ export default function HorariosPage() {
                     puedeEditar={
                         puedeAdministrar
                     }
+                    puedeEliminar={
+                        puedeAdministrar
+                    }
                     cargandoDetalle={
                         cargandoDetalle ||
                         guardando
                     }
+                    eliminandoId={
+                        eliminandoId
+                    }
                     onEditar={
                         editarHorario
+                    }
+                    onEliminar={
+                        solicitarEliminar
                     }
                 />
 
@@ -1144,11 +1219,35 @@ export default function HorariosPage() {
 
                 {
                     puedeAdministrar
-                        ? "Puedes consultar, crear y editar horarios desde la lista o el calendario."
-                        : "Tu rol tiene acceso de consulta. Crear o editar horarios requiere ADMINISTRADOR."
+                        ? "Puedes consultar, crear, editar y eliminar horarios desde la lista o el calendario."
+                        : "Tu rol tiene acceso de consulta. Crear, editar o eliminar horarios requiere ADMINISTRADOR."
                 }
 
             </p>
+
+            <ConfirmDialog
+                open={
+                    pendingDelete !== null
+                }
+                title="Eliminar horario"
+                message={
+                    pendingDelete
+                        ? `¿Deseas eliminar el horario #${pendingDelete.id} del ${pendingDelete.fecha}? Si tiene reservas relacionadas, el backend puede rechazar la operación.`
+                        : ""
+                }
+                confirmLabel="Eliminar"
+                confirming={
+                    eliminandoId !== null
+                }
+                onConfirm={() =>
+                    void confirmarEliminar()
+                }
+                onCancel={() =>
+                    setPendingDelete(
+                        null
+                    )
+                }
+            />
 
         </section>
     );

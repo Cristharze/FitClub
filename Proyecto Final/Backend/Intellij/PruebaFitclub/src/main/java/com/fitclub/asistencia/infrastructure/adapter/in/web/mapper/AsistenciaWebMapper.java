@@ -5,22 +5,30 @@ import com.fitclub.asistencia.infrastructure.adapter.in.web.dto.AsistenciaReques
 import com.fitclub.asistencia.infrastructure.adapter.in.web.dto.AsistenciaResponseDTO;
 
 public final class AsistenciaWebMapper {
+
     private AsistenciaWebMapper() {}
-    public static Asistencia toDomain(AsistenciaRequestDTO dto) {
+
+    public static Asistencia toDomain(
+            AsistenciaRequestDTO dto) {
+
         return new Asistencia(
                 null,
                 dto.getReservaClaseId(),
                 null,
-                dto.getPresente()
+                dto.getPresente(),
+                null
         );
     }
 
-    public static AsistenciaResponseDTO toResponseDTO(Asistencia asistencia) {
+    public static AsistenciaResponseDTO toResponseDTO(
+            Asistencia asistencia) {
+
         return new AsistenciaResponseDTO(
                 asistencia.getId(),
                 asistencia.getReservaClaseId(),
                 asistencia.getFechaRegistro(),
-                asistencia.getPresente()
+                asistencia.getPresente(),
+                asistencia.getUsuarioRegistro()
         );
     }
 }

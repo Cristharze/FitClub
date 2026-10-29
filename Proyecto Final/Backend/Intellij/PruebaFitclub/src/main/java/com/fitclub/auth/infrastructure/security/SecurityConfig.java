@@ -71,6 +71,17 @@ public class SecurityConfig {
                         .requestMatchers("/api/usuarios/**")
                         .hasRole("ADMINISTRADOR")
 
+                        // DELETE - SOLO ADMINISTRADOR
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/socios/**",
+                                "/api/membresias/**",
+                                "/api/clases/**",
+                                "/api/horarios/**",
+                                "/api/instructores/**",
+                                "/api/planes/**"
+                        ).hasRole("ADMINISTRADOR")
+
                         // DATOS PROPIOS DEL SOCIO
                         .requestMatchers(
                                 "/api/membresias/mias",

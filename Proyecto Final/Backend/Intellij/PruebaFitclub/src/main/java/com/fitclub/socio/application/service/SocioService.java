@@ -1,5 +1,6 @@
 package com.fitclub.socio.application.service;
 
+import com.fitclub.shared.domain.model.Pagina;
 import com.fitclub.socio.application.port.in.SocioUseCase;
 import com.fitclub.socio.application.port.out.SocioRepositoryPort;
 import com.fitclub.socio.domain.exception.SocioNoEncontradoException;
@@ -7,7 +8,6 @@ import com.fitclub.socio.domain.model.Socio;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.fitclub.shared.domain.model.Pagina;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -41,6 +41,15 @@ public class SocioService implements SocioUseCase {
         existente.setTelefono(socio.getTelefono());
 
         return repository.guardar(existente);
+    }
+
+    @Override
+    @Transactional
+    public void eliminar(Long id) {
+        repository.buscarPorId(id)
+                .orElseThrow(() -> new SocioNoEncontradoException(id));
+
+        repository.eliminarPorId(id);
     }
 
     @Override

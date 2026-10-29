@@ -5,10 +5,12 @@ import lombok.Getter;
 
 import java.time.LocalDateTime;
 
-@Getter @AllArgsConstructor
+@Getter
+@AllArgsConstructor
 public class AsistenciaResponseDTO {
     private Long id;
     private Long reservaClaseId;
     private LocalDateTime fechaRegistro;
     private Boolean presente;
+    private String usuarioRegistro;
 }

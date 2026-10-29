@@ -95,6 +95,26 @@ export const membresiaService = {
         );
     },
 
+    actualizar(
+        id: number,
+        datos: MembresiaRequest
+    ): Promise<Membresia> {
+
+        return apiClient.put<Membresia>(
+            `/membresias/${id}`,
+            datos
+        );
+    },
+
+    eliminar(
+        id: number
+    ): Promise<void> {
+
+        return apiClient.delete<void>(
+            `/membresias/${id}`
+        );
+    },
+
     suspender(
         id: number
     ): Promise<Membresia> {

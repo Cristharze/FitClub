@@ -16,6 +16,10 @@ import {
 } from "../components/ui/Button";
 
 import {
+    ConfirmDialog
+} from "../components/ui/ConfirmDialog";
+
+import {
     EmptyState
 } from "../components/ui/EmptyState";
 
@@ -73,7 +77,8 @@ export default function PlanesPage() {
     const [
         mostrarFormulario,
         setMostrarFormulario
-    ] = useState(false);
+    ] =
+        useState(false);
 
     const [
         planEditar,
@@ -86,27 +91,48 @@ export default function PlanesPage() {
     const [
         guardando,
         setGuardando
-    ] = useState(false);
+    ] =
+        useState(false);
+
+    const [
+        eliminandoId,
+        setEliminandoId
+    ] =
+        useState<number | null>(
+            null
+        );
+
+    const [
+        pendingDelete,
+        setPendingDelete
+    ] =
+        useState<Plan | null>(
+            null
+        );
 
     const [
         mensaje,
         setMensaje
-    ] = useState("");
+    ] =
+        useState("");
 
     const [
         search,
         setSearch
-    ] = useState("");
+    ] =
+        useState("");
 
     const [
         page,
         setPage
-    ] = useState(1);
+    ] =
+        useState(1);
 
     const [
         pageSize,
         setPageSize
-    ] = useState(10);
+    ] =
+        useState(10);
 
     useEffect(() => {
 
@@ -154,18 +180,12 @@ export default function PlanesPage() {
                     [
                         plan.nombre,
                         plan.descripcion,
-                        String(
-                            plan.precio
-                        ),
-                        String(
-                            plan.duracionDias
-                        )
+                        String(plan.precio),
+                        String(plan.duracionDias)
                     ]
                         .join(" ")
                         .toLowerCase()
-                        .includes(
-                            term
-                        )
+                        .includes(term)
             );
 
         }, [
@@ -188,7 +208,6 @@ export default function PlanesPage() {
             page >
             totalPages
         ) {
-
             setPage(
                 totalPages
             );
@@ -217,6 +236,10 @@ export default function PlanesPage() {
             page,
             pageSize
         ]);
+
+    const ocupada =
+        guardando ||
+        eliminandoId !== null;
 
     function nuevoPlan() {
 
@@ -286,7 +309,10 @@ export default function PlanesPage() {
             return;
         }
 
-        setGuardando(true);
+        setGuardando(
+            true
+        );
+
         setError("");
 
         try {
@@ -355,7 +381,83 @@ export default function PlanesPage() {
 
         } finally {
 
-            setGuardando(false);
+            setGuardando(
+                false
+            );
+        }
+    }
+
+    function solicitarEliminar(
+        plan: Plan
+    ) {
+
+        if (!puedeAdministrar) {
+            return;
+        }
+
+        setPendingDelete(
+            plan
+        );
+
+        setError("");
+        setMensaje("");
+    }
+
+    async function confirmarEliminar() {
+
+        if (
+            !pendingDelete ||
+            !puedeAdministrar
+        ) {
+            return;
+        }
+
+        const plan =
+            pendingDelete;
+
+        setEliminandoId(
+            plan.id
+        );
+
+        setError("");
+
+        try {
+
+            await planService
+                .eliminar(
+                    plan.id
+                );
+
+            setPlanes(
+                (actuales) =>
+                    actuales.filter(
+                        (item) =>
+                            item.id !==
+                            plan.id
+                    )
+            );
+
+            setPendingDelete(
+                null
+            );
+
+            setMensaje(
+                "Plan eliminado correctamente."
+            );
+
+        } catch (err) {
+
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "No se pudo eliminar el plan."
+            );
+
+        } finally {
+
+            setEliminandoId(
+                null
+            );
         }
     }
 
@@ -384,7 +486,7 @@ export default function PlanesPage() {
                         variant="secondary"
                         disabled={
                             cargando ||
-                            guardando
+                            ocupada
                         }
                         onClick={
                             reload
@@ -399,7 +501,7 @@ export default function PlanesPage() {
                             type="button"
                             disabled={
                                 cargando ||
-                                guardando
+                                ocupada
                             }
                             onClick={
                                 nuevoPlan
@@ -500,9 +602,7 @@ export default function PlanesPage() {
                         onChange={
                             (value) =>
                                 setPageSize(
-                                    Number(
-                                        value
-                                    )
+                                    Number(value)
                                 )
                         }
                     />
@@ -527,7 +627,8 @@ export default function PlanesPage() {
                     Cargando planes...
                 </p>
 
-            ) : planesFiltrados.length === 0 ? (
+            ) : planesFiltrados.length ===
+            0 ? (
 
                 <EmptyState
                     title="No se encontraron planes"
@@ -549,6 +650,7 @@ export default function PlanesPage() {
                             <thead>
 
                             <tr>
+
                                 <th>ID</th>
                                 <th>Nombre</th>
                                 <th>Descripción</th>
@@ -560,6 +662,7 @@ export default function PlanesPage() {
                                         Acciones
                                     </th>
                                 )}
+
                             </tr>
 
                             </thead>
@@ -590,10 +693,7 @@ export default function PlanesPage() {
                                             {
                                                 Number(
                                                     plan.precio
-                                                )
-                                                    .toFixed(
-                                                        2
-                                                    )
+                                                ).toFixed(2)
                                             }
                                         </td>
 
@@ -608,20 +708,44 @@ export default function PlanesPage() {
 
                                             <td>
 
-                                                <Button
-                                                    type="button"
-                                                    variant="ghost"
-                                                    disabled={
-                                                        guardando
-                                                    }
-                                                    onClick={() =>
-                                                        editarPlan(
-                                                            plan
-                                                        )
-                                                    }
-                                                >
-                                                    Editar
-                                                </Button>
+                                                <div className="module-toolbar__actions">
+
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        disabled={
+                                                            ocupada
+                                                        }
+                                                        onClick={() =>
+                                                            editarPlan(
+                                                                plan
+                                                            )
+                                                        }
+                                                    >
+                                                        Editar
+                                                    </Button>
+
+                                                    <Button
+                                                        type="button"
+                                                        variant="danger"
+                                                        disabled={
+                                                            ocupada
+                                                        }
+                                                        onClick={() =>
+                                                            solicitarEliminar(
+                                                                plan
+                                                            )
+                                                        }
+                                                    >
+                                                        {
+                                                            eliminandoId ===
+                                                            plan.id
+                                                                ? "Eliminando..."
+                                                                : "Eliminar"
+                                                        }
+                                                    </Button>
+
+                                                </div>
 
                                             </td>
 
@@ -656,11 +780,37 @@ export default function PlanesPage() {
 
             <p className="catalog-note">
 
-                {puedeAdministrar
-                    ? "Tienes permisos para consultar, crear y editar planes."
-                    : "Tu rol tiene acceso de consulta. Crear y editar planes requiere ADMINISTRADOR."}
+                {
+                    puedeAdministrar
+                        ? "Tienes permisos para consultar, crear, editar y eliminar planes."
+                        : "Tu rol tiene acceso de consulta. Crear, editar y eliminar planes requiere ADMINISTRADOR."
+                }
 
             </p>
+
+            <ConfirmDialog
+                open={
+                    pendingDelete !== null
+                }
+                title="Eliminar plan"
+                message={
+                    pendingDelete
+                        ? `¿Deseas eliminar el plan ${pendingDelete.nombre}? Si está relacionado con membresías, el backend puede rechazar la operación.`
+                        : ""
+                }
+                confirmLabel="Eliminar"
+                confirming={
+                    eliminandoId !== null
+                }
+                onConfirm={() =>
+                    void confirmarEliminar()
+                }
+                onCancel={() =>
+                    setPendingDelete(
+                        null
+                    )
+                }
+            />
 
         </section>
     );

@@ -9,6 +9,7 @@ import java.util.Optional;
 public interface InstructorUseCase {
     Instructor registrar(Instructor instructor);
     Instructor actualizar(Long id, Instructor instructor);
+    void eliminar(Long id);
     List<Instructor> listar();
     Optional<Instructor> buscarPorId(Long id);
     Pagina<Instructor> buscar(String texto, int pagina, int tamanio);

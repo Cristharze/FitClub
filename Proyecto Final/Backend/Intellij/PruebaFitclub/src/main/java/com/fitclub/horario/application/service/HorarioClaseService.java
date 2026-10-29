@@ -14,10 +14,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.time.LocalDate;
 
 @Service
 @RequiredArgsConstructor
@@ -82,6 +82,15 @@ public class HorarioClaseService implements HorarioUseCase {
     }
 
     @Override
+    @Transactional
+    public void eliminar(Long id) {
+        repository.buscarPorId(id)
+                .orElseThrow(() -> new HorarioClaseNoEncontradoException(id));
+
+        repository.eliminarPorId(id);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<HorarioClase> listar() {
         return repository.listar();
@@ -93,18 +102,6 @@ public class HorarioClaseService implements HorarioUseCase {
         return repository.buscarPorId(id);
     }
 
-    private void validarHorario(HorarioClase horario) {
-        if (!horario.getHoraInicio().isBefore(horario.getHoraFin())) {
-            throw new HorarioInvalidoException();
-        }
-
-        LocalDateTime inicio = LocalDateTime.of(horario.getFecha(), horario.getHoraInicio());
-
-        if (!inicio.isAfter(LocalDateTime.now())) {
-            throw new HorarioInvalidoException("No se puede crear o actualizar un horario en una fecha u hora pasada");
-        }
-    }
-
     @Override
     @Transactional(readOnly = true)
     public List<HorarioClase> listarPorInstructorYFecha(Long instructorId, LocalDate fecha) {
@@ -112,5 +109,22 @@ public class HorarioClaseService implements HorarioUseCase {
                 .orElseThrow(() -> new InstructorNoEncontradoException(instructorId));
 
         return repository.buscarPorInstructorYFecha(instructorId, fecha);
+    }
+
+    private void validarHorario(HorarioClase horario) {
+        if (!horario.getHoraInicio().isBefore(horario.getHoraFin())) {
+            throw new HorarioInvalidoException();
+        }
+
+        LocalDateTime inicio = LocalDateTime.of(
+                horario.getFecha(),
+                horario.getHoraInicio()
+        );
+
+        if (!inicio.isAfter(LocalDateTime.now())) {
+            throw new HorarioInvalidoException(
+                    "No se puede crear o actualizar un horario en una fecha u hora pasada"
+            );
+        }
     }
 }

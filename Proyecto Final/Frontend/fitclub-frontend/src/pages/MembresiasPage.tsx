@@ -4,6 +4,10 @@ import {
     useState
 } from "react";
 
+import {
+    useAuth
+} from "../auth/AuthContext";
+
 import type {
     HistorialMembresiaApi,
     MembresiaRequest,
@@ -85,11 +89,28 @@ type VistaMembresias =
 
 export default function MembresiasPage() {
 
+    const {
+        tieneRol
+    } = useAuth();
+
+    const puedeEditar =
+        tieneRol(
+            "ADMINISTRADOR",
+            "RECEPCION"
+        );
+
+    const puedeEliminar =
+        tieneRol(
+            "ADMINISTRADOR"
+        );
+
     const [
         membresias,
         setMembresias
     ] =
-        useState<Membresia[]>([]);
+        useState<Membresia[]>(
+            []
+        );
 
     const [
         historial,
@@ -103,13 +124,17 @@ export default function MembresiasPage() {
         socios,
         setSocios
     ] =
-        useState<SocioApi[]>([]);
+        useState<SocioApi[]>(
+            []
+        );
 
     const [
         planes,
         setPlanes
     ] =
-        useState<Plan[]>([]);
+        useState<Plan[]>(
+            []
+        );
 
     const [
         cargando,
@@ -132,8 +157,24 @@ export default function MembresiasPage() {
         useState(false);
 
     const [
+        membresiaEditar,
+        setMembresiaEditar
+    ] =
+        useState<Membresia | null>(
+            null
+        );
+
+    const [
         pendingCancel,
         setPendingCancel
+    ] =
+        useState<Membresia | null>(
+            null
+        );
+
+    const [
+        pendingDelete,
+        setPendingDelete
     ] =
         useState<Membresia | null>(
             null
@@ -310,6 +351,7 @@ export default function MembresiasPage() {
             activo = false;
 
             controller.abort();
+
         };
 
     }, []);
@@ -326,9 +368,7 @@ export default function MembresiasPage() {
 
     useEffect(() => {
 
-        setPageHistorial(
-            1
-        );
+        setPageHistorial(1);
 
     }, [
         searchHistorial,
@@ -454,18 +494,17 @@ export default function MembresiasPage() {
                             membresia.planId
                         );
 
-                    const texto =
-                        [
-                            membresia.id,
-                            socio?.nombre ?? "",
-                            socio?.email ?? "",
-                            plan?.nombre ?? "",
-                            membresia.estado,
-                            membresia.fechaInicio,
-                            membresia.fechaFin
-                        ]
-                            .join(" ")
-                            .toLowerCase();
+                    const texto = [
+                        membresia.id,
+                        socio?.nombre ?? "",
+                        socio?.email ?? "",
+                        plan?.nombre ?? "",
+                        membresia.estado,
+                        membresia.fechaInicio,
+                        membresia.fechaFin
+                    ]
+                        .join(" ")
+                        .toLowerCase();
 
                     const coincideTexto =
                         !term ||
@@ -528,31 +567,17 @@ export default function MembresiasPage() {
                             : undefined;
 
                     const texto = [
-
                         registro.id,
-
                         registro.membresiaId,
-
                         registro.estadoAnterior ??
                         "creada",
-
                         registro.estadoNuevo,
-
                         registro.motivo,
-
                         registro.usuarioEmail,
-
                         registro.fechaCambio,
-
-                        socio?.nombre ??
-                        "",
-
-                        socio?.email ??
-                        "",
-
-                        plan?.nombre ??
-                        ""
-
+                        socio?.nombre ?? "",
+                        socio?.email ?? "",
+                        plan?.nombre ?? ""
                     ]
                         .join(" ")
                         .toLowerCase();
@@ -595,7 +620,6 @@ export default function MembresiasPage() {
             page >
             totalPages
         ) {
-
             setPage(
                 totalPages
             );
@@ -663,7 +687,8 @@ export default function MembresiasPage() {
         ]);
 
     function actualizarEnLista(
-        actualizada: Membresia
+        actualizada:
+        Membresia
     ) {
 
         setMembresias(
@@ -694,9 +719,122 @@ export default function MembresiasPage() {
         );
     }
 
-    async function guardarMembresia(
-        datos: MembresiaRequest
+    function nuevaMembresia() {
+
+        if (!puedeEditar) {
+            return;
+        }
+
+        setMembresiaEditar(
+            null
+        );
+
+        setMostrarFormulario(
+            true
+        );
+
+        setError("");
+        setMensaje("");
+    }
+
+    function editarMembresia(
+        membresia:
+        Membresia
     ) {
+
+        if (
+            !puedeEditar ||
+            membresia.estado ===
+            "CANCELADA" ||
+            membresia.estado ===
+            "VENCIDA"
+        ) {
+            return;
+        }
+
+        setMembresiaEditar(
+            membresia
+        );
+
+        setMostrarFormulario(
+            true
+        );
+
+        setError("");
+        setMensaje("");
+    }
+
+    function cancelarFormulario() {
+
+        if (
+            procesandoId !== null
+        ) {
+            return;
+        }
+
+        setMembresiaEditar(
+            null
+        );
+
+        setMostrarFormulario(
+            false
+        );
+    }
+
+    async function guardarMembresia(
+        datos:
+        MembresiaRequest
+    ) {
+
+        if (!puedeEditar) {
+
+            throw new Error(
+                "Tu rol no puede crear o editar membresías."
+            );
+        }
+
+        setError("");
+
+        if (membresiaEditar) {
+
+            setProcesandoId(
+                membresiaEditar.id
+            );
+
+            try {
+
+                const actualizada =
+                    await membresiaService
+                        .actualizar(
+                            membresiaEditar.id,
+                            datos
+                        );
+
+                actualizarEnLista(
+                    actualizada
+                );
+
+                setMensaje(
+                    "Membresía actualizada correctamente."
+                );
+
+                setMembresiaEditar(
+                    null
+                );
+
+                setMostrarFormulario(
+                    false
+                );
+
+            } finally {
+
+                setProcesandoId(
+                    null
+                );
+            }
+
+            return;
+        }
 
         const creada =
             await membresiaService
@@ -725,7 +863,8 @@ export default function MembresiasPage() {
     }
 
     async function suspender(
-        membresia: Membresia
+        membresia:
+        Membresia
     ) {
 
         setProcesandoId(
@@ -769,7 +908,8 @@ export default function MembresiasPage() {
     }
 
     async function reactivar(
-        membresia: Membresia
+        membresia:
+        Membresia
     ) {
 
         setProcesandoId(
@@ -865,6 +1005,121 @@ export default function MembresiasPage() {
         }
     }
 
+    function solicitarEliminar(
+        membresia:
+        Membresia
+    ) {
+
+        if (!puedeEliminar) {
+            return;
+        }
+
+        setPendingDelete(
+            membresia
+        );
+
+        setError("");
+        setMensaje("");
+    }
+
+    async function confirmarEliminar() {
+
+        if (
+            !pendingDelete ||
+            !puedeEliminar
+        ) {
+            return;
+        }
+
+        const membresia =
+            pendingDelete;
+
+        setProcesandoId(
+            membresia.id
+        );
+
+        setError("");
+
+        try {
+
+            await membresiaService
+                .eliminar(
+                    membresia.id
+                );
+
+            /*
+             * DELETE de membresía es lógico.
+             *
+             * Por eso no quitamos simplemente
+             * el elemento de la tabla.
+             * Volvemos a consultar backend para
+             * recibir el estado CANCELADA.
+             */
+            const [
+                listaMembresias,
+                listaHistorial
+            ] =
+                await Promise.all([
+
+                    membresiaService
+                        .listar(),
+
+                    historialMembresiaService
+                        .listar()
+
+                ]);
+
+            setMembresias(
+                listaMembresias
+            );
+
+            setHistorial(
+                [...listaHistorial].sort(
+                    (a, b) =>
+                        b.fechaCambio.localeCompare(
+                            a.fechaCambio
+                        )
+                )
+            );
+
+            if (
+                membresiaEditar?.id ===
+                membresia.id
+            ) {
+
+                setMembresiaEditar(
+                    null
+                );
+
+                setMostrarFormulario(
+                    false
+                );
+            }
+
+            setPendingDelete(
+                null
+            );
+
+            setMensaje(
+                "Membresía eliminada lógicamente. Su estado ahora es CANCELADA."
+            );
+
+        } catch (err) {
+
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "No se pudo eliminar la membresía."
+            );
+
+        } finally {
+
+            setProcesandoId(
+                null
+            );
+        }
+    }
+
     async function actualizarTodo() {
 
         setCargando(
@@ -881,7 +1136,8 @@ export default function MembresiasPage() {
             ] =
                 await Promise.all([
 
-                    membresiaService.listar(),
+                    membresiaService
+                        .listar(),
 
                     historialMembresiaService
                         .listar()
@@ -946,8 +1202,7 @@ export default function MembresiasPage() {
                         variant="secondary"
                         disabled={
                             cargando ||
-                            procesandoId !==
-                            null
+                            procesandoId !== null
                         }
                         onClick={() =>
                             void actualizarTodo()
@@ -958,26 +1213,35 @@ export default function MembresiasPage() {
 
                     {
                         vista ===
-                        "MEMBRESIAS" && (
+                        "MEMBRESIAS" &&
+                        puedeEditar && (
 
                             <Button
                                 type="button"
                                 disabled={
                                     cargando ||
-                                    procesandoId !==
-                                    null
+                                    procesandoId !== null
                                 }
-                                onClick={() =>
-                                    setMostrarFormulario(
-                                        (valor) =>
-                                            !valor
-                                    )
-                                }
+                                onClick={() => {
+
+                                    if (
+                                        mostrarFormulario
+                                    ) {
+
+                                        cancelarFormulario();
+
+                                    } else {
+
+                                        nuevaMembresia();
+                                    }
+                                }}
                             >
 
-                                {mostrarFormulario
-                                    ? "Cerrar formulario"
-                                    : "+ Nueva membresía"}
+                                {
+                                    mostrarFormulario
+                                        ? "Cerrar formulario"
+                                        : "+ Nueva membresía"
+                                }
 
                             </Button>
 
@@ -1061,6 +1325,9 @@ export default function MembresiasPage() {
                             false
                         );
 
+                        setMembresiaEditar(
+                            null
+                        );
                     }}
                 >
                     Historial de cambios
@@ -1097,14 +1364,24 @@ export default function MembresiasPage() {
                             {mostrarFormulario && (
 
                                 <MembresiaForm
+                                    key={
+                                        membresiaEditar?.id ??
+                                        "nueva"
+                                    }
                                     socios={
                                         socios
                                     }
                                     planes={
                                         planes
                                     }
+                                    membresiaEditar={
+                                        membresiaEditar
+                                    }
                                     onGuardar={
                                         guardarMembresia
+                                    }
+                                    onCancelar={
+                                        cancelarFormulario
                                     }
                                 />
 
@@ -1176,9 +1453,7 @@ export default function MembresiasPage() {
                                     <SelectFilter
                                         label="Registros por página"
                                         value={
-                                            String(
-                                                pageSize
-                                            )
+                                            String(pageSize)
                                         }
                                         options={[
                                             {
@@ -1197,9 +1472,7 @@ export default function MembresiasPage() {
                                         onChange={
                                             (value) =>
                                                 setPageSize(
-                                                    Number(
-                                                        value
-                                                    )
+                                                    Number(value)
                                                 )
                                         }
                                     />
@@ -1211,13 +1484,9 @@ export default function MembresiasPage() {
                             <p className="results-summary">
 
                                 Mostrando{" "}
-                                {
-                                    visibles.length
-                                }
+                                {visibles.length}
                                 {" "}de{" "}
-                                {
-                                    membresiasFiltradas.length
-                                }
+                                {membresiasFiltradas.length}
                                 {" "}resultado(s).
 
                             </p>
@@ -1255,18 +1524,26 @@ export default function MembresiasPage() {
                                         procesandoId={
                                             procesandoId
                                         }
+                                        puedeEditar={
+                                            puedeEditar
+                                        }
+                                        puedeEliminar={
+                                            puedeEliminar
+                                        }
+                                        onEditar={
+                                            editarMembresia
+                                        }
+                                        onEliminar={
+                                            solicitarEliminar
+                                        }
                                         onSuspender={
-                                            (
-                                                membresia
-                                            ) =>
+                                            (membresia) =>
                                                 void suspender(
                                                     membresia
                                                 )
                                         }
                                         onReactivar={
-                                            (
-                                                membresia
-                                            ) =>
+                                            (membresia) =>
                                                 void reactivar(
                                                     membresia
                                                 )
@@ -1340,9 +1617,7 @@ export default function MembresiasPage() {
                                         onChange={
                                             (value) =>
                                                 setPageSizeHistorial(
-                                                    Number(
-                                                        value
-                                                    )
+                                                    Number(value)
                                                 )
                                         }
                                     />
@@ -1354,13 +1629,9 @@ export default function MembresiasPage() {
                             <p className="results-summary">
 
                                 Mostrando{" "}
-                                {
-                                    historialVisible.length
-                                }
+                                {historialVisible.length}
                                 {" "}de{" "}
-                                {
-                                    historialFiltrado.length
-                                }
+                                {historialFiltrado.length}
                                 {" "}cambio(s).
 
                             </p>
@@ -1446,14 +1717,38 @@ export default function MembresiasPage() {
                 }
                 confirmLabel="Cancelar membresía"
                 confirming={
-                    procesandoId !==
-                    null
+                    procesandoId !== null
                 }
                 onConfirm={() =>
                     void confirmarCancelar()
                 }
                 onCancel={() =>
                     setPendingCancel(
+                        null
+                    )
+                }
+            />
+
+            <ConfirmDialog
+                open={
+                    pendingDelete !==
+                    null
+                }
+                title="Eliminar membresía"
+                message={
+                    pendingDelete
+                        ? `¿Confirmas eliminar la membresía #${pendingDelete.id}? En este backend DELETE es lógico: no borra el registro físicamente, lo cambia a CANCELADA y deja evidencia en el historial.`
+                        : ""
+                }
+                confirmLabel="Eliminar"
+                confirming={
+                    procesandoId !== null
+                }
+                onConfirm={() =>
+                    void confirmarEliminar()
+                }
+                onCancel={() =>
+                    setPendingDelete(
                         null
                     )
                 }

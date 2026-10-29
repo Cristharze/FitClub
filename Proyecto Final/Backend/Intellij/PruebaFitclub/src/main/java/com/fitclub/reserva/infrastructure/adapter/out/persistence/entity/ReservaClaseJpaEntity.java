@@ -9,23 +9,46 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "reserva_clase", schema = "fitclub")
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor
+@Table(
+        name = "reserva_clase",
+        schema = "fitclub"
+)
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class ReservaClaseJpaEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(
+            strategy = GenerationType.IDENTITY
+    )
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "socio_id", nullable = false)
+    @ManyToOne(
+            fetch = FetchType.LAZY,
+            optional = false
+    )
+    @JoinColumn(
+            name = "socio_id",
+            nullable = false
+    )
     private SocioJpaEntity socio;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "horario_clase_id", nullable = false)
+    @ManyToOne(
+            fetch = FetchType.LAZY,
+            optional = false
+    )
+    @JoinColumn(
+            name = "horario_clase_id",
+            nullable = false
+    )
     private HorarioClaseJpaEntity horarioClase;
 
-    @Column(name = "fecha_reserva", nullable = false)
+    @Column(
+            name = "fecha_reserva",
+            nullable = false
+    )
     private LocalDateTime fechaReserva;
 
     @Enumerated(EnumType.STRING)
@@ -35,6 +58,18 @@ public class ReservaClaseJpaEntity {
     @Column(name = "fecha_cancelacion")
     private LocalDateTime fechaCancelacion;
 
-    @Column(name = "cancelacion_tardia", nullable = false)
+    @Column(
+            name = "cancelacion_tardia",
+            nullable = false
+    )
     private Boolean cancelacionTardia;
+
+    @Column(
+            name = "usuario_registro",
+            nullable = false
+    )
+    private String usuarioRegistro;
+
+    @Column(name = "usuario_cancelacion")
+    private String usuarioCancelacion;
 }

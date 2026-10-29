@@ -50,5 +50,14 @@ export const claseService = {
             `/clases/${id}`,
             datos
         );
+    },
+
+    eliminar(
+        id: number
+    ): Promise<void> {
+        return apiClient.delete<void>(
+            `/clases/${id}`
+        );
     }
+
 };

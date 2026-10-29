@@ -9,22 +9,27 @@ public final class AsistenciaPersistenceMapper {
     private AsistenciaPersistenceMapper() {}
 
     public static AsistenciaJpaEntity toEntity(
-            Asistencia asistencia, ReservaClaseJpaEntity reserva) {
+            Asistencia asistencia,
+            ReservaClaseJpaEntity reserva) {
 
         return new AsistenciaJpaEntity(
                 asistencia.getId(),
                 reserva,
                 asistencia.getFechaRegistro(),
-                asistencia.getPresente()
+                asistencia.getPresente(),
+                asistencia.getUsuarioRegistro()
         );
     }
 
-    public static Asistencia toDomain(AsistenciaJpaEntity entity) {
+    public static Asistencia toDomain(
+            AsistenciaJpaEntity entity) {
+
         return new Asistencia(
                 entity.getId(),
                 entity.getReservaClase().getId(),
                 entity.getFechaRegistro(),
-                entity.getPresente()
+                entity.getPresente(),
+                entity.getUsuarioRegistro()
         );
     }
 }

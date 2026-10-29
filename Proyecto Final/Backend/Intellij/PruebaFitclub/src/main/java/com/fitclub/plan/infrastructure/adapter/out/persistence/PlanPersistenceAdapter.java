@@ -24,6 +24,12 @@ public class PlanPersistenceAdapter implements PlanRepositoryPort {
     }
 
     @Override
+    public void eliminarPorId(Long id) {
+        repository.deleteById(id);
+        repository.flush();
+    }
+
+    @Override
     public List<Plan> listar() {
         return repository.findAll().stream()
                 .map(PlanPersistenceMapper::toDomain)

@@ -16,6 +16,10 @@ import {
 } from "../components/ui/Button";
 
 import {
+    ConfirmDialog
+} from "../components/ui/ConfirmDialog";
+
+import {
     EmptyState
 } from "../components/ui/EmptyState";
 
@@ -73,40 +77,62 @@ export default function InstructoresPage() {
     const [
         mostrarFormulario,
         setMostrarFormulario
-    ] = useState(false);
+    ] =
+        useState(false);
 
     const [
         instructorEditar,
         setInstructorEditar
     ] =
-        useState<
-            InstructorApi | null
-        >(null);
+        useState<InstructorApi | null>(
+            null
+        );
 
     const [
         guardando,
         setGuardando
-    ] = useState(false);
+    ] =
+        useState(false);
+
+    const [
+        eliminandoId,
+        setEliminandoId
+    ] =
+        useState<number | null>(
+            null
+        );
+
+    const [
+        pendingDelete,
+        setPendingDelete
+    ] =
+        useState<InstructorApi | null>(
+            null
+        );
 
     const [
         mensaje,
         setMensaje
-    ] = useState("");
+    ] =
+        useState("");
 
     const [
         search,
         setSearch
-    ] = useState("");
+    ] =
+        useState("");
 
     const [
         page,
         setPage
-    ] = useState(1);
+    ] =
+        useState(1);
 
     const [
         pageSize,
         setPageSize
-    ] = useState(10);
+    ] =
+        useState(10);
 
     useEffect(() => {
 
@@ -159,9 +185,7 @@ export default function InstructoresPage() {
                     ]
                         .join(" ")
                         .toLowerCase()
-                        .includes(
-                            term
-                        )
+                        .includes(term)
             );
 
         }, [
@@ -184,7 +208,6 @@ export default function InstructoresPage() {
             page >
             totalPages
         ) {
-
             setPage(
                 totalPages
             );
@@ -214,6 +237,10 @@ export default function InstructoresPage() {
             pageSize
         ]);
 
+    const ocupada =
+        guardando ||
+        eliminandoId !== null;
+
     function nuevoInstructor() {
 
         if (!puedeAdministrar) {
@@ -233,8 +260,7 @@ export default function InstructoresPage() {
     }
 
     function editarInstructor(
-        instructor:
-        InstructorApi
+        instructor: InstructorApi
     ) {
 
         if (!puedeAdministrar) {
@@ -269,8 +295,7 @@ export default function InstructoresPage() {
     }
 
     async function guardarInstructor(
-        datos:
-        InstructorRequest
+        datos: InstructorRequest
     ) {
 
         if (!puedeAdministrar) {
@@ -284,14 +309,15 @@ export default function InstructoresPage() {
             return;
         }
 
-        setGuardando(true);
+        setGuardando(
+            true
+        );
+
         setError("");
 
         try {
 
-            if (
-                instructorEditar
-            ) {
+            if (instructorEditar) {
 
                 const actualizado =
                     await instructorService
@@ -355,7 +381,83 @@ export default function InstructoresPage() {
 
         } finally {
 
-            setGuardando(false);
+            setGuardando(
+                false
+            );
+        }
+    }
+
+    function solicitarEliminar(
+        instructor: InstructorApi
+    ) {
+
+        if (!puedeAdministrar) {
+            return;
+        }
+
+        setPendingDelete(
+            instructor
+        );
+
+        setError("");
+        setMensaje("");
+    }
+
+    async function confirmarEliminar() {
+
+        if (
+            !pendingDelete ||
+            !puedeAdministrar
+        ) {
+            return;
+        }
+
+        const instructor =
+            pendingDelete;
+
+        setEliminandoId(
+            instructor.id
+        );
+
+        setError("");
+
+        try {
+
+            await instructorService
+                .eliminar(
+                    instructor.id
+                );
+
+            setInstructores(
+                (actuales) =>
+                    actuales.filter(
+                        (item) =>
+                            item.id !==
+                            instructor.id
+                    )
+            );
+
+            setPendingDelete(
+                null
+            );
+
+            setMensaje(
+                "Instructor eliminado correctamente."
+            );
+
+        } catch (err) {
+
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "No se pudo eliminar el instructor."
+            );
+
+        } finally {
+
+            setEliminandoId(
+                null
+            );
         }
     }
 
@@ -384,7 +486,7 @@ export default function InstructoresPage() {
                         variant="secondary"
                         disabled={
                             cargando ||
-                            guardando
+                            ocupada
                         }
                         onClick={
                             reload
@@ -399,7 +501,7 @@ export default function InstructoresPage() {
                             type="button"
                             disabled={
                                 cargando ||
-                                guardando
+                                ocupada
                             }
                             onClick={
                                 nuevoInstructor
@@ -500,9 +602,7 @@ export default function InstructoresPage() {
                         onChange={
                             (value) =>
                                 setPageSize(
-                                    Number(
-                                        value
-                                    )
+                                    Number(value)
                                 )
                         }
                     />
@@ -514,13 +614,9 @@ export default function InstructoresPage() {
             <p className="results-summary">
 
                 Mostrando{" "}
-                {
-                    instructoresVisibles.length
-                }
+                {instructoresVisibles.length}
                 {" "}de{" "}
-                {
-                    instructoresFiltrados.length
-                }
+                {instructoresFiltrados.length}
                 {" "}resultado(s).
 
             </p>
@@ -531,7 +627,8 @@ export default function InstructoresPage() {
                     Cargando instructores...
                 </p>
 
-            ) : instructoresFiltrados.length === 0 ? (
+            ) : instructoresFiltrados.length ===
+            0 ? (
 
                 <EmptyState
                     title="No se encontraron instructores"
@@ -553,6 +650,7 @@ export default function InstructoresPage() {
                             <thead>
 
                             <tr>
+
                                 <th>ID</th>
                                 <th>Nombre</th>
                                 <th>Correo</th>
@@ -564,6 +662,7 @@ export default function InstructoresPage() {
                                         Acciones
                                     </th>
                                 )}
+
                             </tr>
 
                             </thead>
@@ -573,60 +672,70 @@ export default function InstructoresPage() {
                             {instructoresVisibles.map(
                                 (instructor) => (
 
-                                    <tr
-                                        key={
-                                            instructor.id
-                                        }
-                                    >
+                                    <tr key={instructor.id}>
 
                                         <td>
-                                            {
-                                                instructor.id
-                                            }
+                                            {instructor.id}
                                         </td>
 
                                         <td>
-                                            {
-                                                instructor.nombre
-                                            }
+                                            {instructor.nombre}
                                         </td>
 
                                         <td>
-                                            {
-                                                instructor.email
-                                            }
+                                            {instructor.email}
                                         </td>
 
                                         <td>
-                                            {
-                                                instructor.telefono
-                                            }
+                                            {instructor.telefono}
                                         </td>
 
                                         <td>
-                                            {
-                                                instructor.especialidad
-                                            }
+                                            {instructor.especialidad}
                                         </td>
 
                                         {puedeAdministrar && (
 
                                             <td>
 
-                                                <Button
-                                                    type="button"
-                                                    variant="ghost"
-                                                    disabled={
-                                                        guardando
-                                                    }
-                                                    onClick={() =>
-                                                        editarInstructor(
-                                                            instructor
-                                                        )
-                                                    }
-                                                >
-                                                    Editar
-                                                </Button>
+                                                <div className="module-toolbar__actions">
+
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        disabled={
+                                                            ocupada
+                                                        }
+                                                        onClick={() =>
+                                                            editarInstructor(
+                                                                instructor
+                                                            )
+                                                        }
+                                                    >
+                                                        Editar
+                                                    </Button>
+
+                                                    <Button
+                                                        type="button"
+                                                        variant="danger"
+                                                        disabled={
+                                                            ocupada
+                                                        }
+                                                        onClick={() =>
+                                                            solicitarEliminar(
+                                                                instructor
+                                                            )
+                                                        }
+                                                    >
+                                                        {
+                                                            eliminandoId ===
+                                                            instructor.id
+                                                                ? "Eliminando..."
+                                                                : "Eliminar"
+                                                        }
+                                                    </Button>
+
+                                                </div>
 
                                             </td>
 
@@ -661,11 +770,37 @@ export default function InstructoresPage() {
 
             <p className="catalog-note">
 
-                {puedeAdministrar
-                    ? "Tienes permisos para consultar, crear y editar instructores."
-                    : "Tu rol tiene acceso de consulta. Crear y editar instructores requiere ADMINISTRADOR."}
+                {
+                    puedeAdministrar
+                        ? "Tienes permisos para consultar, crear, editar y eliminar instructores."
+                        : "Tu rol tiene acceso de consulta. Crear, editar y eliminar instructores requiere ADMINISTRADOR."
+                }
 
             </p>
+
+            <ConfirmDialog
+                open={
+                    pendingDelete !== null
+                }
+                title="Eliminar instructor"
+                message={
+                    pendingDelete
+                        ? `¿Deseas eliminar ${pendingDelete.nombre}? Si está relacionado con horarios u otros registros, el backend puede rechazar la operación.`
+                        : ""
+                }
+                confirmLabel="Eliminar"
+                confirming={
+                    eliminandoId !== null
+                }
+                onConfirm={() =>
+                    void confirmarEliminar()
+                }
+                onCancel={() =>
+                    setPendingDelete(
+                        null
+                    )
+                }
+            />
 
         </section>
     );

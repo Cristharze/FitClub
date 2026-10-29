@@ -1,4 +1,6 @@
-import { useMemo } from "react";
+import {
+    useMemo
+} from "react";
 
 import type {
     ClaseApi,
@@ -16,11 +18,18 @@ interface InstructorCalendarProps {
     instructores: InstructorApi[];
 
     puedeEditar: boolean;
+    puedeEliminar: boolean;
 
     cargandoDetalle: boolean;
 
+    eliminandoId:
+        number | null;
+
     onEditar:
         (id: number) => void;
+
+    onEliminar:
+        (horario: HorarioApi) => void;
 }
 
 function etiquetaFecha(
@@ -40,9 +49,7 @@ function etiquetaFecha(
             month: "long",
             year: "numeric"
         }
-    ).format(
-        valor
-    );
+    ).format(valor);
 }
 
 export default function InstructorCalendar({
@@ -50,8 +57,11 @@ export default function InstructorCalendar({
                                                clases,
                                                instructores,
                                                puedeEditar,
+                                               puedeEliminar,
                                                cargandoDetalle,
-                                               onEditar
+                                               eliminandoId,
+                                               onEditar,
+                                               onEliminar
                                            }: InstructorCalendarProps) {
 
     const clasesPorId =
@@ -138,9 +148,7 @@ export default function InstructorCalendar({
                 })
             );
 
-        }, [
-            horarios
-        ]);
+        }, [horarios]);
 
     return (
         <div className="instructor-calendar">
@@ -281,28 +289,65 @@ export default function InstructorCalendar({
 
                                             </div>
 
-                                            {puedeEditar && (
+                                            {
+                                                (
+                                                    puedeEditar ||
+                                                    puedeEliminar
+                                                ) && (
 
-                                                <div className="instructor-calendar__event-actions">
+                                                    <div className="instructor-calendar__event-actions">
 
-                                                    <Button
-                                                        type="button"
-                                                        variant="ghost"
-                                                        disabled={
-                                                            cargandoDetalle
-                                                        }
-                                                        onClick={() =>
-                                                            onEditar(
-                                                                horario.id
-                                                            )
-                                                        }
-                                                    >
-                                                        Editar
-                                                    </Button>
+                                                        {puedeEditar && (
 
-                                                </div>
+                                                            <Button
+                                                                type="button"
+                                                                variant="ghost"
+                                                                disabled={
+                                                                    cargandoDetalle ||
+                                                                    eliminandoId !== null
+                                                                }
+                                                                onClick={() =>
+                                                                    onEditar(
+                                                                        horario.id
+                                                                    )
+                                                                }
+                                                            >
+                                                                Editar
+                                                            </Button>
 
-                                            )}
+                                                        )}
+
+                                                        {puedeEliminar && (
+
+                                                            <Button
+                                                                type="button"
+                                                                variant="danger"
+                                                                disabled={
+                                                                    cargandoDetalle ||
+                                                                    eliminandoId !== null
+                                                                }
+                                                                onClick={() =>
+                                                                    onEliminar(
+                                                                        horario
+                                                                    )
+                                                                }
+                                                            >
+
+                                                                {
+                                                                    eliminandoId ===
+                                                                    horario.id
+                                                                        ? "Eliminando..."
+                                                                        : "Eliminar"
+                                                                }
+
+                                                            </Button>
+
+                                                        )}
+
+                                                    </div>
+
+                                                )
+                                            }
 
                                         </article>
                                     );
@@ -312,6 +357,7 @@ export default function InstructorCalendar({
                         </div>
 
                     </section>
+
                 )
             )}
 

@@ -16,6 +16,10 @@ import {
 } from "../components/ui/Button";
 
 import {
+    ConfirmDialog
+} from "../components/ui/ConfirmDialog";
+
+import {
     EmptyState
 } from "../components/ui/EmptyState";
 
@@ -73,40 +77,62 @@ export default function ClasesPage() {
     const [
         mostrarFormulario,
         setMostrarFormulario
-    ] = useState(false);
+    ] =
+        useState(false);
 
     const [
         claseEditar,
         setClaseEditar
     ] =
-        useState<
-            ClaseApi | null
-        >(null);
+        useState<ClaseApi | null>(
+            null
+        );
 
     const [
         guardando,
         setGuardando
-    ] = useState(false);
+    ] =
+        useState(false);
+
+    const [
+        eliminandoId,
+        setEliminandoId
+    ] =
+        useState<number | null>(
+            null
+        );
+
+    const [
+        pendingDelete,
+        setPendingDelete
+    ] =
+        useState<ClaseApi | null>(
+            null
+        );
 
     const [
         mensaje,
         setMensaje
-    ] = useState("");
+    ] =
+        useState("");
 
     const [
         search,
         setSearch
-    ] = useState("");
+    ] =
+        useState("");
 
     const [
         page,
         setPage
-    ] = useState(1);
+    ] =
+        useState(1);
 
     const [
         pageSize,
         setPageSize
-    ] = useState(10);
+    ] =
+        useState(10);
 
     useEffect(() => {
 
@@ -154,15 +180,11 @@ export default function ClasesPage() {
                     [
                         clase.nombre,
                         clase.descripcion,
-                        String(
-                            clase.cupoMaximo
-                        )
+                        String(clase.cupoMaximo)
                     ]
                         .join(" ")
                         .toLowerCase()
-                        .includes(
-                            term
-                        )
+                        .includes(term)
             );
 
         }, [
@@ -185,7 +207,6 @@ export default function ClasesPage() {
             page >
             totalPages
         ) {
-
             setPage(
                 totalPages
             );
@@ -214,6 +235,10 @@ export default function ClasesPage() {
             page,
             pageSize
         ]);
+
+    const ocupada =
+        guardando ||
+        eliminandoId !== null;
 
     function nuevaClase() {
 
@@ -283,7 +308,10 @@ export default function ClasesPage() {
             return;
         }
 
-        setGuardando(true);
+        setGuardando(
+            true
+        );
+
         setError("");
 
         try {
@@ -352,7 +380,83 @@ export default function ClasesPage() {
 
         } finally {
 
-            setGuardando(false);
+            setGuardando(
+                false
+            );
+        }
+    }
+
+    function solicitarEliminar(
+        clase: ClaseApi
+    ) {
+
+        if (!puedeAdministrar) {
+            return;
+        }
+
+        setPendingDelete(
+            clase
+        );
+
+        setError("");
+        setMensaje("");
+    }
+
+    async function confirmarEliminar() {
+
+        if (
+            !pendingDelete ||
+            !puedeAdministrar
+        ) {
+            return;
+        }
+
+        const clase =
+            pendingDelete;
+
+        setEliminandoId(
+            clase.id
+        );
+
+        setError("");
+
+        try {
+
+            await claseService
+                .eliminar(
+                    clase.id
+                );
+
+            setClases(
+                (actuales) =>
+                    actuales.filter(
+                        (item) =>
+                            item.id !==
+                            clase.id
+                    )
+            );
+
+            setPendingDelete(
+                null
+            );
+
+            setMensaje(
+                "Clase eliminada correctamente."
+            );
+
+        } catch (err) {
+
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "No se pudo eliminar la clase."
+            );
+
+        } finally {
+
+            setEliminandoId(
+                null
+            );
         }
     }
 
@@ -381,7 +485,7 @@ export default function ClasesPage() {
                         variant="secondary"
                         disabled={
                             cargando ||
-                            guardando
+                            ocupada
                         }
                         onClick={
                             reload
@@ -396,7 +500,7 @@ export default function ClasesPage() {
                             type="button"
                             disabled={
                                 cargando ||
-                                guardando
+                                ocupada
                             }
                             onClick={
                                 nuevaClase
@@ -476,9 +580,7 @@ export default function ClasesPage() {
                     <SelectFilter
                         label="Registros por página"
                         value={
-                            String(
-                                pageSize
-                            )
+                            String(pageSize)
                         }
                         options={[
                             {
@@ -497,9 +599,7 @@ export default function ClasesPage() {
                         onChange={
                             (value) =>
                                 setPageSize(
-                                    Number(
-                                        value
-                                    )
+                                    Number(value)
                                 )
                         }
                     />
@@ -511,13 +611,9 @@ export default function ClasesPage() {
             <p className="results-summary">
 
                 Mostrando{" "}
-                {
-                    clasesVisibles.length
-                }
+                {clasesVisibles.length}
                 {" "}de{" "}
-                {
-                    clasesFiltradas.length
-                }
+                {clasesFiltradas.length}
                 {" "}resultado(s).
 
             </p>
@@ -528,7 +624,8 @@ export default function ClasesPage() {
                     Cargando clases...
                 </p>
 
-            ) : clasesFiltradas.length === 0 ? (
+            ) : clasesFiltradas.length ===
+            0 ? (
 
                 <EmptyState
                     title="No se encontraron clases"
@@ -550,6 +647,7 @@ export default function ClasesPage() {
                             <thead>
 
                             <tr>
+
                                 <th>ID</th>
                                 <th>Nombre</th>
                                 <th>Descripción</th>
@@ -560,6 +658,7 @@ export default function ClasesPage() {
                                         Acciones
                                     </th>
                                 )}
+
                             </tr>
 
                             </thead>
@@ -569,11 +668,7 @@ export default function ClasesPage() {
                             {clasesVisibles.map(
                                 (clase) => (
 
-                                    <tr
-                                        key={
-                                            clase.id
-                                        }
-                                    >
+                                    <tr key={clase.id}>
 
                                         <td>
                                             {clase.id}
@@ -591,29 +686,51 @@ export default function ClasesPage() {
                                         </td>
 
                                         <td>
-                                            {
-                                                clase.cupoMaximo
-                                            }
+                                            {clase.cupoMaximo}
                                         </td>
 
                                         {puedeAdministrar && (
 
                                             <td>
 
-                                                <Button
-                                                    type="button"
-                                                    variant="ghost"
-                                                    disabled={
-                                                        guardando
-                                                    }
-                                                    onClick={() =>
-                                                        editarClase(
-                                                            clase
-                                                        )
-                                                    }
-                                                >
-                                                    Editar
-                                                </Button>
+                                                <div className="module-toolbar__actions">
+
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        disabled={
+                                                            ocupada
+                                                        }
+                                                        onClick={() =>
+                                                            editarClase(
+                                                                clase
+                                                            )
+                                                        }
+                                                    >
+                                                        Editar
+                                                    </Button>
+
+                                                    <Button
+                                                        type="button"
+                                                        variant="danger"
+                                                        disabled={
+                                                            ocupada
+                                                        }
+                                                        onClick={() =>
+                                                            solicitarEliminar(
+                                                                clase
+                                                            )
+                                                        }
+                                                    >
+                                                        {
+                                                            eliminandoId ===
+                                                            clase.id
+                                                                ? "Eliminando..."
+                                                                : "Eliminar"
+                                                        }
+                                                    </Button>
+
+                                                </div>
 
                                             </td>
 
@@ -648,11 +765,37 @@ export default function ClasesPage() {
 
             <p className="catalog-note">
 
-                {puedeAdministrar
-                    ? "Tienes permisos para consultar, crear y editar clases."
-                    : "Tu rol tiene acceso de consulta. Crear y editar clases requiere ADMINISTRADOR."}
+                {
+                    puedeAdministrar
+                        ? "Tienes permisos para consultar, crear, editar y eliminar clases."
+                        : "Tu rol tiene acceso de consulta. Crear, editar y eliminar clases requiere ADMINISTRADOR."
+                }
 
             </p>
+
+            <ConfirmDialog
+                open={
+                    pendingDelete !== null
+                }
+                title="Eliminar clase"
+                message={
+                    pendingDelete
+                        ? `¿Deseas eliminar ${pendingDelete.nombre}? Si está relacionada con horarios u otros registros, el backend puede rechazar la operación.`
+                        : ""
+                }
+                confirmLabel="Eliminar"
+                confirming={
+                    eliminandoId !== null
+                }
+                onConfirm={() =>
+                    void confirmarEliminar()
+                }
+                onCancel={() =>
+                    setPendingDelete(
+                        null
+                    )
+                }
+            />
 
         </section>
     );

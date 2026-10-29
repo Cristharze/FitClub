@@ -7,11 +7,15 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class Asistencia {
 
     private Long id;
     private Long reservaClaseId;
     private LocalDateTime fechaRegistro;
     private Boolean presente;
+    private String usuarioRegistro;
 }

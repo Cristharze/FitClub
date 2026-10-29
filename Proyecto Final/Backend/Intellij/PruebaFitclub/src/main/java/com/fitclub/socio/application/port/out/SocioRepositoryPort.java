@@ -8,6 +8,7 @@ import java.util.Optional;
 
 public interface SocioRepositoryPort {
     Socio guardar(Socio socio);
+    void eliminarPorId(Long id);
     List<Socio> listar();
     Pagina<Socio> buscar(String texto, int pagina, int tamanio);
     Optional<Socio> buscarPorId(Long id);

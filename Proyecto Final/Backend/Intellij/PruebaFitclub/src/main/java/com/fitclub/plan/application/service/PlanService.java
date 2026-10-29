@@ -38,6 +38,15 @@ public class PlanService implements PlanUseCase {
     }
 
     @Override
+    @Transactional
+    public void eliminar(Long id) {
+        repository.buscarPorId(id)
+                .orElseThrow(() -> new PlanNoEncontradoException(id));
+
+        repository.eliminarPorId(id);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<Plan> listar() {
         return repository.listar();

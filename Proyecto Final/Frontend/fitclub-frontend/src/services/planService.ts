@@ -48,5 +48,14 @@ export const planService = {
             `/planes/${id}`,
             datos
         );
+    },
+
+    eliminar(
+        id: number
+    ): Promise<void> {
+        return apiClient.delete<void>(
+            `/planes/${id}`
+        );
     }
+
 };

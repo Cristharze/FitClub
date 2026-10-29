@@ -1,4 +1,6 @@
-import { useMemo } from "react";
+import {
+    useMemo
+} from "react";
 
 import type {
     SocioApi
@@ -25,41 +27,77 @@ import {
 } from "./ui/Button";
 
 interface MembresiaTableProps {
-    membresias: Membresia[];
-    socios: SocioApi[];
-    planes: Plan[];
+    membresias:
+        Membresia[];
+
+    socios:
+        SocioApi[];
+
+    planes:
+        Plan[];
 
     procesandoId:
         number | null;
 
+    puedeEditar:
+        boolean;
+
+    puedeEliminar:
+        boolean;
+
+    onEditar:
+        (
+            membresia:
+            Membresia
+        ) => void;
+
+    onEliminar:
+        (
+            membresia:
+            Membresia
+        ) => void;
+
     onSuspender:
-        (membresia: Membresia) => void;
+        (
+            membresia:
+            Membresia
+        ) => void;
 
     onReactivar:
-        (membresia: Membresia) => void;
+        (
+            membresia:
+            Membresia
+        ) => void;
 
     onCancelar:
-        (membresia: Membresia) => void;
+        (
+            membresia:
+            Membresia
+        ) => void;
 }
 
 function obtenerTone(
-    estado: Membresia["estado"]
+    estado:
+    Membresia["estado"]
 ): StatusTone {
 
     if (
-        estado === "ACTIVA"
+        estado ===
+        "ACTIVA"
     ) {
         return "success";
     }
 
     if (
-        estado === "SUSPENDIDA"
+        estado ===
+        "SUSPENDIDA"
     ) {
         return "warning";
     }
 
     if (
-        estado === "CANCELADA"
+        estado ===
+        "CANCELADA"
     ) {
         return "danger";
     }
@@ -72,6 +110,10 @@ export default function MembresiaTable({
                                            socios,
                                            planes,
                                            procesandoId,
+                                           puedeEditar,
+                                           puedeEliminar,
+                                           onEditar,
+                                           onEliminar,
                                            onSuspender,
                                            onReactivar,
                                            onCancelar
@@ -114,7 +156,9 @@ export default function MembresiaTable({
             <table className="fitclub-table">
 
                 <thead>
+
                 <tr>
+
                     <th>ID</th>
                     <th>Socio</th>
                     <th>Plan</th>
@@ -122,7 +166,9 @@ export default function MembresiaTable({
                     <th>Fin</th>
                     <th>Estado</th>
                     <th>Acciones</th>
+
                 </tr>
+
                 </thead>
 
                 <tbody>
@@ -148,38 +194,37 @@ export default function MembresiaTable({
                             >
 
                                 <td>
-                                    {
-                                        membresia.id
-                                    }
+                                    {membresia.id}
                                 </td>
 
                                 <td>
+
                                     {
                                         socio?.nombre ??
                                         `Socio #${membresia.socioId}`
                                     }
+
                                 </td>
 
                                 <td>
+
                                     {
                                         plan?.nombre ??
                                         `Plan #${membresia.planId}`
                                     }
+
                                 </td>
 
                                 <td>
-                                    {
-                                        membresia.fechaInicio
-                                    }
+                                    {membresia.fechaInicio}
                                 </td>
 
                                 <td>
-                                    {
-                                        membresia.fechaFin
-                                    }
+                                    {membresia.fechaFin}
                                 </td>
 
                                 <td>
+
                                     <StatusBadge
                                         label={
                                             membresia.estado
@@ -190,6 +235,7 @@ export default function MembresiaTable({
                                             )
                                         }
                                     />
+
                                 </td>
 
                                 <td>
@@ -197,8 +243,36 @@ export default function MembresiaTable({
                                     <div className="module-toolbar__actions">
 
                                         {
+                                            puedeEditar &&
+                                            (
+                                                membresia.estado ===
+                                                "ACTIVA" ||
+                                                membresia.estado ===
+                                                "SUSPENDIDA"
+                                            ) && (
+
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    disabled={
+                                                        procesando
+                                                    }
+                                                    onClick={() =>
+                                                        onEditar(
+                                                            membresia
+                                                        )
+                                                    }
+                                                >
+                                                    Editar
+                                                </Button>
+
+                                            )
+                                        }
+
+                                        {
                                             membresia.estado ===
                                             "ACTIVA" && (
+
                                                 <Button
                                                     type="button"
                                                     variant="secondary"
@@ -213,12 +287,14 @@ export default function MembresiaTable({
                                                 >
                                                     Suspender
                                                 </Button>
+
                                             )
                                         }
 
                                         {
                                             membresia.estado ===
                                             "SUSPENDIDA" && (
+
                                                 <Button
                                                     type="button"
                                                     variant="ghost"
@@ -233,6 +309,7 @@ export default function MembresiaTable({
                                                 >
                                                     Reactivar
                                                 </Button>
+
                                             )
                                         }
 
@@ -243,6 +320,7 @@ export default function MembresiaTable({
                                                 membresia.estado ===
                                                 "SUSPENDIDA"
                                             ) && (
+
                                                 <Button
                                                     type="button"
                                                     variant="danger"
@@ -257,6 +335,30 @@ export default function MembresiaTable({
                                                 >
                                                     Cancelar
                                                 </Button>
+
+                                            )
+                                        }
+
+                                        {
+                                            puedeEliminar &&
+                                            membresia.estado !==
+                                            "CANCELADA" && (
+
+                                                <Button
+                                                    type="button"
+                                                    variant="danger"
+                                                    disabled={
+                                                        procesando
+                                                    }
+                                                    onClick={() =>
+                                                        onEliminar(
+                                                            membresia
+                                                        )
+                                                    }
+                                                >
+                                                    Eliminar
+                                                </Button>
+
                                             )
                                         }
 
@@ -270,7 +372,9 @@ export default function MembresiaTable({
                 )}
 
                 </tbody>
+
             </table>
+
         </div>
     );
 }

@@ -9,6 +9,7 @@ import java.util.Optional;
 public interface ClaseUseCase {
     Clase registrar(Clase clase);
     Clase actualizar(Long id, Clase clase);
+    void eliminar(Long id);
     List<Clase> listar();
     Pagina<Clase> buscar(String texto, int pagina, int tamanio);
     Optional<Clase> buscarPorId(Long id);

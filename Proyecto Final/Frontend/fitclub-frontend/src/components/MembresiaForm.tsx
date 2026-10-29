@@ -1,4 +1,5 @@
 import {
+    useEffect,
     useState
 } from "react";
 
@@ -12,30 +13,41 @@ import type {
 } from "../models/ApiModels";
 
 import type {
+    Membresia
+} from "../models/Membresia";
+
+import type {
     Plan
 } from "../models/Plan";
 
 import "./Forms.css";
 
 interface Props {
-
     socios:
         SocioApi[];
 
     planes:
         Plan[];
 
+    membresiaEditar?:
+        Membresia | null;
+
     onGuardar:
         (
             datos:
             MembresiaRequest
         ) => Promise<void>;
+
+    onCancelar?:
+        () => void;
 }
 
 export default function MembresiaForm({
                                           socios,
                                           planes,
-                                          onGuardar
+                                          membresiaEditar = null,
+                                          onGuardar,
+                                          onCancelar
                                       }: Props) {
 
     const [
@@ -67,6 +79,37 @@ export default function MembresiaForm({
         setGuardando
     ] =
         useState(false);
+
+    useEffect(() => {
+
+        if (membresiaEditar) {
+
+            setSocioId(
+                String(
+                    membresiaEditar.socioId
+                )
+            );
+
+            setPlanId(
+                String(
+                    membresiaEditar.planId
+                )
+            );
+
+            setFechaInicio(
+                membresiaEditar.fechaInicio
+            );
+
+        } else {
+
+            setSocioId("");
+            setPlanId("");
+            setFechaInicio("");
+        }
+
+        setError("");
+
+    }, [membresiaEditar]);
 
     async function guardar(
         evento:
@@ -148,24 +191,19 @@ export default function MembresiaForm({
 
             });
 
-            setSocioId(
-                ""
-            );
+            if (!membresiaEditar) {
 
-            setPlanId(
-                ""
-            );
-
-            setFechaInicio(
-                ""
-            );
+                setSocioId("");
+                setPlanId("");
+                setFechaInicio("");
+            }
 
         } catch (err) {
 
             setError(
                 err instanceof Error
                     ? err.message
-                    : "No se pudo registrar la membresía."
+                    : "No se pudo guardar la membresía."
             );
 
         } finally {
@@ -180,7 +218,13 @@ export default function MembresiaForm({
         <section className="entity-form">
 
             <h2>
-                Registrar membresía
+
+                {
+                    membresiaEditar
+                        ? `Editar membresía #${membresiaEditar.id}`
+                        : "Registrar membresía"
+                }
+
             </h2>
 
             <form
@@ -212,9 +256,7 @@ export default function MembresiaForm({
                                     e.target.value
                                 );
 
-                                setError(
-                                    ""
-                                );
+                                setError("");
                             }}
                             required
                         >
@@ -234,9 +276,7 @@ export default function MembresiaForm({
                                             socio.id
                                         }
                                     >
-                                        {
-                                            socio.nombre
-                                        }
+                                        {socio.nombre}
                                     </option>
 
                                 )
@@ -266,9 +306,7 @@ export default function MembresiaForm({
                                     e.target.value
                                 );
 
-                                setError(
-                                    ""
-                                );
+                                setError("");
                             }}
                             required
                         >
@@ -289,15 +327,11 @@ export default function MembresiaForm({
                                         }
                                     >
 
-                                        {
-                                            plan.nombre
-                                        }
+                                        {plan.nombre}
 
                                         {" — Bs "}
 
-                                        {
-                                            plan.precio
-                                        }
+                                        {plan.precio}
 
                                     </option>
 
@@ -329,9 +363,7 @@ export default function MembresiaForm({
                                     e.target.value
                                 );
 
-                                setError(
-                                    ""
-                                );
+                                setError("");
                             }}
                             required
                         />
@@ -353,6 +385,23 @@ export default function MembresiaForm({
 
                 <div className="form-actions">
 
+                    {onCancelar && (
+
+                        <button
+                            type="button"
+                            className="btn-secondary"
+                            disabled={
+                                guardando
+                            }
+                            onClick={
+                                onCancelar
+                            }
+                        >
+                            Cancelar
+                        </button>
+
+                    )}
+
                     <button
                         type="submit"
                         className="btn-primary"
@@ -361,9 +410,13 @@ export default function MembresiaForm({
                         }
                     >
 
-                        {guardando
-                            ? "Guardando..."
-                            : "Guardar membresía"}
+                        {
+                            guardando
+                                ? "Guardando..."
+                                : membresiaEditar
+                                    ? "Guardar cambios"
+                                    : "Guardar membresía"
+                        }
 
                     </button>
 

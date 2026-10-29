@@ -6,7 +6,8 @@ import lombok.Getter;
 
 import java.time.LocalDateTime;
 
-@Getter @AllArgsConstructor
+@Getter
+@AllArgsConstructor
 public class ReservaClaseResponseDTO {
     private Long id;
     private Long socioId;
@@ -15,4 +16,6 @@ public class ReservaClaseResponseDTO {
     private EstadoReserva estado;
     private LocalDateTime fechaCancelacion;
     private Boolean cancelacionTardia;
+    private String usuarioRegistro;
+    private String usuarioCancelacion;
 }

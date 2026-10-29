@@ -4,10 +4,10 @@ import com.fitclub.clase.application.port.in.ClaseUseCase;
 import com.fitclub.clase.application.port.out.ClaseRepositoryPort;
 import com.fitclub.clase.domain.exception.ClaseNoEncontradaException;
 import com.fitclub.clase.domain.model.Clase;
+import com.fitclub.shared.domain.model.Pagina;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.fitclub.shared.domain.model.Pagina;
 
 import java.util.List;
 import java.util.Optional;
@@ -35,6 +35,15 @@ public class ClaseService implements ClaseUseCase {
         existente.setCupoMaximo(clase.getCupoMaximo());
 
         return repository.guardar(existente);
+    }
+
+    @Override
+    @Transactional
+    public void eliminar(Long id) {
+        repository.buscarPorId(id)
+                .orElseThrow(() -> new ClaseNoEncontradaException(id));
+
+        repository.eliminarPorId(id);
     }
 
     @Override

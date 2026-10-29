@@ -19,114 +19,174 @@ import java.util.List;
 @RequestMapping("/api/reservas")
 @RequiredArgsConstructor
 public class ReservaClaseController {
+
     private final ReservaClaseUseCase useCase;
     private final UsuarioActualUseCase usuarioActualUseCase;
 
     @PostMapping
     public ResponseEntity<ReservaClaseResponseDTO> crear(
-            @Valid @RequestBody ReservaClaseRequestDTO request) {
+            @Valid
+            @RequestBody
+            ReservaClaseRequestDTO request) {
 
         var reserva = useCase.registrar(
                 ReservaClaseWebMapper.toDomain(request)
         );
 
         return ResponseEntity.status(201)
-                .body(ReservaClaseWebMapper.toResponseDTO(reserva));
+                .body(
+                        ReservaClaseWebMapper
+                                .toResponseDTO(reserva)
+                );
     }
 
     @PostMapping("/mias")
-    public ResponseEntity<ReservaClaseResponseDTO> crearPropia(
-            @Valid @RequestBody ReservaPropiaRequestDTO request) {
+    public ResponseEntity<ReservaClaseResponseDTO>
+    crearPropia(
+            @Valid
+            @RequestBody
+            ReservaPropiaRequestDTO request) {
 
-        Long socioId = usuarioActualUseCase.socioId();
+        Long socioId =
+                usuarioActualUseCase.socioId();
 
-        var reserva = new ReservaClase(
-                null,
-                socioId,
-                request.horarioClaseId(),
-                null,
-                null,
-                null,
-                false
-        );
+        var reserva =
+                new ReservaClase(
+                        null,
+                        socioId,
+                        request.horarioClaseId(),
+                        null,
+                        null,
+                        null,
+                        false,
+                        null,
+                        null
+                );
 
-        return ResponseEntity.status(201).body(
-                ReservaClaseWebMapper.toResponseDTO(
-                        useCase.registrar(reserva)
-                )
-        );
+        return ResponseEntity.status(201)
+                .body(
+                        ReservaClaseWebMapper.toResponseDTO(
+                                useCase.registrar(reserva)
+                        )
+                );
     }
 
     @GetMapping
     public List<ReservaClaseResponseDTO> listar() {
-        return useCase.listar().stream()
-                .map(ReservaClaseWebMapper::toResponseDTO)
+        return useCase.listar()
+                .stream()
+                .map(
+                        ReservaClaseWebMapper
+                                ::toResponseDTO
+                )
                 .toList();
     }
 
     @GetMapping("/mias")
     public List<ReservaClaseResponseDTO> misReservas() {
-        Long socioId = usuarioActualUseCase.socioId();
 
-        return useCase.listarPorSocio(socioId).stream()
-                .map(ReservaClaseWebMapper::toResponseDTO)
+        Long socioId =
+                usuarioActualUseCase.socioId();
+
+        return useCase.listarPorSocio(socioId)
+                .stream()
+                .map(
+                        ReservaClaseWebMapper
+                                ::toResponseDTO
+                )
                 .toList();
     }
 
     @GetMapping("/mis-clases/{horarioClaseId}")
-    public List<ReservaClaseResponseDTO> participantesDeMiClase(
+    public List<ReservaClaseResponseDTO>
+    participantesDeMiClase(
             @PathVariable Long horarioClaseId) {
 
-        Long instructorId = usuarioActualUseCase.instructorId();
+        Long instructorId =
+                usuarioActualUseCase.instructorId();
 
-        return useCase.listarActivasPorHorarioDeInstructor(
+        return useCase
+                .listarActivasPorHorarioDeInstructor(
                         horarioClaseId,
                         instructorId
-                ).stream()
-                .map(ReservaClaseWebMapper::toResponseDTO)
+                )
+                .stream()
+                .map(
+                        ReservaClaseWebMapper
+                                ::toResponseDTO
+                )
                 .toList();
     }
 
     @GetMapping("/{id}")
-    public ReservaClaseResponseDTO buscarPorId(@PathVariable Long id) {
-        var reserva = useCase.buscarPorId(id)
-                .orElseThrow(() ->
-                        new ReservaClaseNoEncontradaException(id));
+    public ReservaClaseResponseDTO buscarPorId(
+            @PathVariable Long id) {
 
-        return ReservaClaseWebMapper.toResponseDTO(reserva);
+        var reserva =
+                useCase.buscarPorId(id)
+                        .orElseThrow(() ->
+                                new ReservaClaseNoEncontradaException(
+                                        id
+                                ));
+
+        return ReservaClaseWebMapper
+                .toResponseDTO(reserva);
     }
 
     @PatchMapping("/{id}/cancelar")
-    public ReservaClaseResponseDTO cancelar(@PathVariable Long id) {
-        return ReservaClaseWebMapper.toResponseDTO(
-                useCase.cancelar(id)
-        );
+    public ReservaClaseResponseDTO cancelar(
+            @PathVariable Long id) {
+
+        return ReservaClaseWebMapper
+                .toResponseDTO(
+                        useCase.cancelar(id)
+                );
     }
 
     @PatchMapping("/mias/{id}/cancelar")
-    public ReservaClaseResponseDTO cancelarPropia(@PathVariable Long id) {
-        Long socioId = usuarioActualUseCase.socioId();
+    public ReservaClaseResponseDTO cancelarPropia(
+            @PathVariable Long id) {
 
-        return ReservaClaseWebMapper.toResponseDTO(
-                useCase.cancelarPorSocio(id, socioId)
-        );
+        Long socioId =
+                usuarioActualUseCase.socioId();
+
+        return ReservaClaseWebMapper
+                .toResponseDTO(
+                        useCase.cancelarPorSocio(
+                                id,
+                                socioId
+                        )
+                );
     }
 
     @GetMapping("/socio/{socioId}")
-    public List<ReservaClaseResponseDTO> listarPorSocio(
+    public List<ReservaClaseResponseDTO>
+    listarPorSocio(
             @PathVariable Long socioId) {
 
-        return useCase.listarPorSocio(socioId).stream()
-                .map(ReservaClaseWebMapper::toResponseDTO)
+        return useCase.listarPorSocio(socioId)
+                .stream()
+                .map(
+                        ReservaClaseWebMapper
+                                ::toResponseDTO
+                )
                 .toList();
     }
 
     @GetMapping("/horario/{horarioClaseId}")
-    public List<ReservaClaseResponseDTO> listarActivasPorHorario(
+    public List<ReservaClaseResponseDTO>
+    listarActivasPorHorario(
             @PathVariable Long horarioClaseId) {
 
-        return useCase.listarActivasPorHorario(horarioClaseId).stream()
-                .map(ReservaClaseWebMapper::toResponseDTO)
+        return useCase
+                .listarActivasPorHorario(
+                        horarioClaseId
+                )
+                .stream()
+                .map(
+                        ReservaClaseWebMapper
+                                ::toResponseDTO
+                )
                 .toList();
     }
 }

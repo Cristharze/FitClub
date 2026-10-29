@@ -38,6 +38,7 @@ export default function SocioTable({
             <table className="socios-crud__table">
 
                 <thead>
+
                 <tr>
                     <th>ID</th>
                     <th>Nombre</th>
@@ -46,80 +47,98 @@ export default function SocioTable({
                     <th>Fecha registro</th>
                     <th>Acciones</th>
                 </tr>
+
                 </thead>
 
                 <tbody>
 
-                {socios.map((socio) => (
+                {socios.map(
+                    (socio) => (
 
-                    <tr key={socio.id}>
+                        <tr
+                            key={
+                                socio.id
+                            }
+                        >
 
-                        <td>{socio.id}</td>
+                            <td>
+                                {socio.id}
+                            </td>
 
-                        <td>
-                            {socio.nombre}
-                        </td>
+                            <td>
+                                {socio.nombre}
+                            </td>
 
-                        <td>
-                            {socio.email}
-                        </td>
+                            <td>
+                                {socio.email}
+                            </td>
 
-                        <td>
-                            {socio.telefono}
-                        </td>
+                            <td>
+                                {socio.telefono}
+                            </td>
 
-                        <td>
-                            {socio.fechaRegistro}
-                        </td>
+                            <td>
+                                {socio.fechaRegistro}
+                            </td>
 
-                        <td>
-                            <div className="socios-crud__actions">
+                            <td>
 
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    disabled={
-                                        cargandoDetalle ||
-                                        eliminandoId !== null
-                                    }
-                                    onClick={() =>
-                                        onEditar(socio.id)
-                                    }
-                                >
-                                    Editar
-                                </Button>
+                                <div className="socios-crud__actions">
 
-                                <Button
-                                    type="button"
-                                    variant="danger"
-                                    disabled={
-                                        !permiteEliminar ||
-                                        cargandoDetalle ||
-                                        eliminandoId !== null
-                                    }
-                                    title={
-                                        permiteEliminar
-                                            ? "Eliminar socio"
-                                            : "DELETE todavía no existe en Spring Boot"
-                                    }
-                                    onClick={() =>
-                                        onEliminar(socio)
-                                    }
-                                >
-                                    {eliminandoId === socio.id
-                                        ? "Eliminando..."
-                                        : "Eliminar"}
-                                </Button>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        disabled={
+                                            cargandoDetalle ||
+                                            eliminandoId !== null
+                                        }
+                                        onClick={() =>
+                                            onEditar(
+                                                socio.id
+                                            )
+                                        }
+                                    >
+                                        Editar
+                                    </Button>
 
-                            </div>
-                        </td>
+                                    {permiteEliminar && (
 
-                    </tr>
+                                        <Button
+                                            type="button"
+                                            variant="danger"
+                                            disabled={
+                                                cargandoDetalle ||
+                                                eliminandoId !== null
+                                            }
+                                            title="Eliminar socio"
+                                            onClick={() =>
+                                                onEliminar(
+                                                    socio
+                                                )
+                                            }
+                                        >
 
-                ))}
+                                            {eliminandoId === socio.id
+                                                ? "Eliminando..."
+                                                : "Eliminar"}
+
+                                        </Button>
+
+                                    )}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    )
+                )}
 
                 </tbody>
+
             </table>
+
         </div>
     );
 }

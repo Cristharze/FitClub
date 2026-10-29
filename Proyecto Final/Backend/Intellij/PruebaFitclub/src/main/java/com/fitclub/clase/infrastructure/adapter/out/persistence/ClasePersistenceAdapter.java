@@ -4,11 +4,11 @@ import com.fitclub.clase.application.port.out.ClaseRepositoryPort;
 import com.fitclub.clase.domain.model.Clase;
 import com.fitclub.clase.infrastructure.adapter.out.persistence.mapper.ClasePersistenceMapper;
 import com.fitclub.clase.infrastructure.adapter.out.persistence.repository.SpringDataClaseRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
 import com.fitclub.shared.domain.model.Pagina;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
@@ -24,6 +24,12 @@ public class ClasePersistenceAdapter implements ClaseRepositoryPort {
         return ClasePersistenceMapper.toDomain(
                 repository.save(ClasePersistenceMapper.toEntity(clase))
         );
+    }
+
+    @Override
+    public void eliminarPorId(Long id) {
+        repository.deleteById(id);
+        repository.flush();
     }
 
     @Override

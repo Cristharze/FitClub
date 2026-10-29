@@ -8,6 +8,7 @@ import java.util.Optional;
 
 public interface ClaseRepositoryPort {
     Clase guardar(Clase clase);
+    void eliminarPorId(Long id);
     List<Clase> listar();
     Pagina<Clase> buscar(String texto, int pagina, int tamanio);
     Optional<Clase> buscarPorId(Long id);

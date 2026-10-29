@@ -1,5 +1,6 @@
 package com.fitclub.reserva.application.service;
 
+import com.fitclub.auth.application.port.in.UsuarioActualUseCase;
 import com.fitclub.clase.application.port.in.ClaseUseCase;
 import com.fitclub.clase.domain.exception.ClaseNoEncontradaException;
 import com.fitclub.horario.application.port.in.HorarioUseCase;
@@ -29,12 +30,15 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class ReservaClaseService implements ReservaClaseUseCase {
+public class ReservaClaseService
+        implements ReservaClaseUseCase {
+
     private final ReservaClaseRepositoryPort repository;
     private final SocioUseCase socioUseCase;
     private final HorarioUseCase horarioUseCase;
     private final ClaseUseCase claseUseCase;
     private final MembresiaUseCase membresiaUseCase;
+    private final UsuarioActualUseCase usuarioActualUseCase;
 
     @Value("${fitclub.reserva.limite-cancelacion-horas:2}")
     private long limiteCancelacionHoras;
@@ -42,38 +46,55 @@ public class ReservaClaseService implements ReservaClaseUseCase {
     @Override
     @Transactional
     public ReservaClase registrar(ReservaClase reserva) {
+
         socioUseCase.buscarPorId(reserva.getSocioId())
-                .orElseThrow(() -> new SocioNoEncontradoException(reserva.getSocioId()));
+                .orElseThrow(() ->
+                        new SocioNoEncontradoException(
+                                reserva.getSocioId()
+                        ));
 
-        var horario = horarioUseCase.buscarPorId(reserva.getHorarioClaseId())
-                .orElseThrow(() -> new HorarioClaseNoEncontradoException(reserva.getHorarioClaseId()));
+        var horario = horarioUseCase.buscarPorId(
+                        reserva.getHorarioClaseId())
+                .orElseThrow(() ->
+                        new HorarioClaseNoEncontradoException(
+                                reserva.getHorarioClaseId()
+                        ));
 
-        LocalDateTime inicioClase = LocalDateTime.of(
-                horario.getFecha(),
-                horario.getHoraInicio()
-        );
+        LocalDateTime inicioClase =
+                LocalDateTime.of(
+                        horario.getFecha(),
+                        horario.getHoraInicio()
+                );
 
         if (!inicioClase.isAfter(LocalDateTime.now())) {
             throw new HorarioNoDisponibleParaReservaException();
         }
 
-        if (!membresiaUseCase.tieneMembresiaVigente(reserva.getSocioId())) {
+        if (!membresiaUseCase
+                .tieneMembresiaVigente(
+                        reserva.getSocioId()
+                )) {
             throw new MembresiaNoVigenteException();
         }
 
         if (repository.existeReservaActiva(
                 reserva.getSocioId(),
                 reserva.getHorarioClaseId())) {
+
             throw new ReservaDuplicadaException();
         }
 
-        var clase = claseUseCase.buscarPorId(horario.getClaseId())
+        var clase = claseUseCase.buscarPorId(
+                        horario.getClaseId())
                 .orElseThrow(() ->
-                        new ClaseNoEncontradaException(horario.getClaseId()));
+                        new ClaseNoEncontradaException(
+                                horario.getClaseId()
+                        ));
 
-        long ocupados = repository.contarReservasActivas(
-                reserva.getHorarioClaseId()
-        );
+        long ocupados =
+                repository.contarReservasActivas(
+                        reserva.getHorarioClaseId()
+                );
 
         if (ocupados >= clase.getCupoMaximo()) {
             throw new CupoCompletoException();
@@ -84,6 +105,14 @@ public class ReservaClaseService implements ReservaClaseUseCase {
         reserva.setEstado(EstadoReserva.ACTIVA);
         reserva.setFechaCancelacion(null);
         reserva.setCancelacionTardia(false);
+
+        reserva.setUsuarioRegistro(
+                usuarioActualUseCase
+                        .obtener()
+                        .getEmail()
+        );
+
+        reserva.setUsuarioCancelacion(null);
 
         return repository.guardar(reserva);
     }
@@ -103,59 +132,88 @@ public class ReservaClaseService implements ReservaClaseUseCase {
     @Override
     @Transactional
     public ReservaClase cancelar(Long id) {
+
         var reserva = repository.buscarPorId(id)
                 .orElseThrow(() ->
                         new ReservaClaseNoEncontradaException(id));
 
-        if (reserva.getEstado() == EstadoReserva.CANCELADA) {
+        if (reserva.getEstado()
+                == EstadoReserva.CANCELADA) {
+
             throw new ReservaYaCanceladaException();
         }
 
-        var horario = horarioUseCase.buscarPorId(reserva.getHorarioClaseId())
-                .orElseThrow(() ->
-                        new HorarioClaseNoEncontradoException(
-                                reserva.getHorarioClaseId()
-                        ));
+        var horario =
+                horarioUseCase.buscarPorId(
+                                reserva.getHorarioClaseId())
+                        .orElseThrow(() ->
+                                new HorarioClaseNoEncontradoException(
+                                        reserva.getHorarioClaseId()
+                                ));
 
         LocalDateTime ahora = LocalDateTime.now();
-        LocalDateTime inicioClase = LocalDateTime.of(
-                horario.getFecha(),
-                horario.getHoraInicio()
-        );
 
-        boolean tardia = !ahora.isBefore(
-                inicioClase.minusHours(limiteCancelacionHoras)
-        );
+        LocalDateTime inicioClase =
+                LocalDateTime.of(
+                        horario.getFecha(),
+                        horario.getHoraInicio()
+                );
+
+        boolean tardia =
+                !ahora.isBefore(
+                        inicioClase.minusHours(
+                                limiteCancelacionHoras
+                        )
+                );
 
         reserva.setEstado(EstadoReserva.CANCELADA);
         reserva.setFechaCancelacion(ahora);
         reserva.setCancelacionTardia(tardia);
+
+        reserva.setUsuarioCancelacion(
+                usuarioActualUseCase
+                        .obtener()
+                        .getEmail()
+        );
 
         return repository.guardar(reserva);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<ReservaClase> listarPorSocio(Long socioId) {
+    public List<ReservaClase> listarPorSocio(
+            Long socioId) {
+
         socioUseCase.buscarPorId(socioId)
-                .orElseThrow(() -> new SocioNoEncontradoException(socioId));
+                .orElseThrow(() ->
+                        new SocioNoEncontradoException(socioId));
 
         return repository.buscarPorSocioId(socioId);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<ReservaClase> listarActivasPorHorario(Long horarioClaseId) {
+    public List<ReservaClase> listarActivasPorHorario(
+            Long horarioClaseId) {
+
         horarioUseCase.buscarPorId(horarioClaseId)
                 .orElseThrow(() ->
-                        new HorarioClaseNoEncontradoException(horarioClaseId));
+                        new HorarioClaseNoEncontradoException(
+                                horarioClaseId
+                        ));
 
-        return repository.buscarActivasPorHorarioClaseId(horarioClaseId);
+        return repository
+                .buscarActivasPorHorarioClaseId(
+                        horarioClaseId
+                );
     }
 
     @Override
     @Transactional
-    public ReservaClase cancelarPorSocio(Long id, Long socioId) {
+    public ReservaClase cancelarPorSocio(
+            Long id,
+            Long socioId) {
+
         var reserva = repository.buscarPorId(id)
                 .orElseThrow(() ->
                         new ReservaClaseNoEncontradaException(id));
@@ -171,20 +229,30 @@ public class ReservaClaseService implements ReservaClaseUseCase {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ReservaClase> listarActivasPorHorarioDeInstructor(
+    public List<ReservaClase>
+    listarActivasPorHorarioDeInstructor(
             Long horarioClaseId,
             Long instructorId) {
 
-        var horario = horarioUseCase.buscarPorId(horarioClaseId)
-                .orElseThrow(() ->
-                        new HorarioClaseNoEncontradoException(horarioClaseId));
+        var horario =
+                horarioUseCase.buscarPorId(
+                                horarioClaseId)
+                        .orElseThrow(() ->
+                                new HorarioClaseNoEncontradoException(
+                                        horarioClaseId
+                                ));
 
-        if (!horario.getInstructorId().equals(instructorId)) {
+        if (!horario.getInstructorId()
+                .equals(instructorId)) {
+
             throw new AccesoDenegadoException(
                     "El horario no pertenece al instructor autenticado"
             );
         }
 
-        return repository.buscarActivasPorHorarioClaseId(horarioClaseId);
+        return repository
+                .buscarActivasPorHorarioClaseId(
+                        horarioClaseId
+                );
     }
 }

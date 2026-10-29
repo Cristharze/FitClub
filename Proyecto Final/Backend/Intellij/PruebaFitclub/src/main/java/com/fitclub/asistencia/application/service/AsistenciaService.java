@@ -5,6 +5,7 @@ import com.fitclub.asistencia.application.port.out.AsistenciaRepositoryPort;
 import com.fitclub.asistencia.domain.exception.AsistenciaDuplicadaException;
 import com.fitclub.asistencia.domain.exception.ReservaInvalidaException;
 import com.fitclub.asistencia.domain.model.Asistencia;
+import com.fitclub.auth.application.port.in.UsuarioActualUseCase;
 import com.fitclub.horario.application.port.in.HorarioUseCase;
 import com.fitclub.horario.domain.exception.HorarioClaseNoEncontradoException;
 import com.fitclub.reserva.application.port.in.ReservaClaseUseCase;
@@ -20,19 +21,30 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class AsistenciaService implements AsistenciaUseCase {
+public class AsistenciaService
+        implements AsistenciaUseCase {
+
     private final AsistenciaRepositoryPort repository;
     private final ReservaClaseUseCase reservaUseCase;
     private final HorarioUseCase horarioUseCase;
+    private final UsuarioActualUseCase usuarioActualUseCase;
 
     @Override
     @Transactional
-    public Asistencia registrar(Asistencia asistencia) {
-        var reserva = reservaUseCase.buscarPorId(asistencia.getReservaClaseId())
-                .orElseThrow(() ->
-                        new ReservaInvalidaException("La reserva no existe"));
+    public Asistencia registrar(
+            Asistencia asistencia) {
 
-        if (reserva.getEstado() != EstadoReserva.ACTIVA) {
+        var reserva =
+                reservaUseCase.buscarPorId(
+                                asistencia.getReservaClaseId())
+                        .orElseThrow(() ->
+                                new ReservaInvalidaException(
+                                        "La reserva no existe"
+                                ));
+
+        if (reserva.getEstado()
+                != EstadoReserva.ACTIVA) {
+
             throw new ReservaInvalidaException(
                     "La reserva no está activa"
             );
@@ -40,11 +52,21 @@ public class AsistenciaService implements AsistenciaUseCase {
 
         if (repository.existePorReservaClaseId(
                 asistencia.getReservaClaseId())) {
+
             throw new AsistenciaDuplicadaException();
         }
 
         asistencia.setId(null);
-        asistencia.setFechaRegistro(LocalDateTime.now());
+
+        asistencia.setFechaRegistro(
+                LocalDateTime.now()
+        );
+
+        asistencia.setUsuarioRegistro(
+                usuarioActualUseCase
+                        .obtener()
+                        .getEmail()
+        );
 
         return repository.guardar(asistencia);
     }
@@ -55,21 +77,25 @@ public class AsistenciaService implements AsistenciaUseCase {
             Asistencia asistencia,
             Long instructorId) {
 
-        var reserva = reservaUseCase.buscarPorId(
-                        asistencia.getReservaClaseId())
-                .orElseThrow(() ->
-                        new ReservaInvalidaException(
-                                "La reserva no existe"
-                        ));
+        var reserva =
+                reservaUseCase.buscarPorId(
+                                asistencia.getReservaClaseId())
+                        .orElseThrow(() ->
+                                new ReservaInvalidaException(
+                                        "La reserva no existe"
+                                ));
 
-        var horario = horarioUseCase.buscarPorId(
-                        reserva.getHorarioClaseId())
-                .orElseThrow(() ->
-                        new HorarioClaseNoEncontradoException(
-                                reserva.getHorarioClaseId()
-                        ));
+        var horario =
+                horarioUseCase.buscarPorId(
+                                reserva.getHorarioClaseId())
+                        .orElseThrow(() ->
+                                new HorarioClaseNoEncontradoException(
+                                        reserva.getHorarioClaseId()
+                                ));
 
-        if (!horario.getInstructorId().equals(instructorId)) {
+        if (!horario.getInstructorId()
+                .equals(instructorId)) {
+
             throw new AccesoDenegadoException(
                     "La reserva no pertenece a una clase del instructor autenticado"
             );

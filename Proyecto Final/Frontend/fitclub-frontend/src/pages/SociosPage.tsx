@@ -4,6 +4,10 @@ import {
     useState
 } from "react";
 
+import {
+    useAuth
+} from "../auth/AuthContext";
+
 import SocioTable
     from "../components/SocioTable";
 
@@ -53,9 +57,6 @@ import type {
 
 import "../components/SociosCrud.css";
 
-const BORRADO_HABILITADO =
-    false;
-
 type CampoBusqueda =
     | "todos"
     | "nombre"
@@ -63,6 +64,15 @@ type CampoBusqueda =
     | "telefono";
 
 export default function SociosPage() {
+
+    const {
+        tieneRol
+    } = useAuth();
+
+    const puedeEliminar =
+        tieneRol(
+            "ADMINISTRADOR"
+        );
 
     const {
         data: socios,
@@ -92,17 +102,20 @@ export default function SociosPage() {
     const [
         mostrarFormulario,
         setMostrarFormulario
-    ] = useState(false);
+    ] =
+        useState(false);
 
     const [
         cargandoDetalle,
         setCargandoDetalle
-    ] = useState(false);
+    ] =
+        useState(false);
 
     const [
         guardando,
         setGuardando
-    ] = useState(false);
+    ] =
+        useState(false);
 
     const [
         eliminandoId,
@@ -123,12 +136,14 @@ export default function SociosPage() {
     const [
         mensaje,
         setMensaje
-    ] = useState("");
+    ] =
+        useState("");
 
     const [
         search,
         setSearch
-    ] = useState("");
+    ] =
+        useState("");
 
     const [
         campoBusqueda,
@@ -141,12 +156,14 @@ export default function SociosPage() {
     const [
         page,
         setPage
-    ] = useState(1);
+    ] =
+        useState(1);
 
     const [
         pageSize,
         setPageSize
-    ] = useState(10);
+    ] =
+        useState(10);
 
     useEffect(() => {
 
@@ -159,24 +176,30 @@ export default function SociosPage() {
         const controller =
             new AbortController();
 
-        let ignore = false;
+        let ignore =
+            false;
 
         async function cargarDetalle() {
 
             try {
+
                 setCargandoDetalle(
                     true
                 );
 
-                setError("");
+                setError(
+                    ""
+                );
 
                 const socio =
-                    await socioService.buscarPorId(
-                        socioIdEditar!,
-                        controller.signal
-                    );
+                    await socioService
+                        .buscarPorId(
+                            socioIdEditar!,
+                            controller.signal
+                        );
 
                 if (!ignore) {
+
                     setSocioEditar(
                         socio
                     );
@@ -190,8 +213,11 @@ export default function SociosPage() {
 
                 if (
                     !ignore &&
-                    !isAbortError(err)
+                    !isAbortError(
+                        err
+                    )
                 ) {
+
                     setError(
                         err instanceof Error
                             ? err.message
@@ -205,18 +231,20 @@ export default function SociosPage() {
                     !ignore &&
                     !controller.signal.aborted
                 ) {
+
                     setCargandoDetalle(
                         false
                     );
                 }
-
             }
         }
 
         void cargarDetalle();
 
         return () => {
-            ignore = true;
+
+            ignore =
+                true;
 
             controller.abort();
         };
@@ -235,7 +263,9 @@ export default function SociosPage() {
         const timer =
             window.setTimeout(
                 () => {
-                    setMensaje("");
+                    setMensaje(
+                        ""
+                    );
                 },
                 2500
             );
@@ -245,15 +275,16 @@ export default function SociosPage() {
                 timer
             );
 
-    }, [mensaje]);
+    }, [
+        mensaje
+    ]);
 
-    /*
-     * Regla de la Guia 09:
-     * cambiar busqueda, filtro o tamaño
-     * vuelve a pagina 1.
-     */
     useEffect(() => {
-        setPage(1);
+
+        setPage(
+            1
+        );
+
     }, [
         search,
         campoBusqueda,
@@ -291,6 +322,7 @@ export default function SociosPage() {
                         campoBusqueda ===
                         "nombre"
                     ) {
+
                         return nombre.includes(
                             term
                         );
@@ -300,6 +332,7 @@ export default function SociosPage() {
                         campoBusqueda ===
                         "email"
                     ) {
+
                         return email.includes(
                             term
                         );
@@ -309,15 +342,22 @@ export default function SociosPage() {
                         campoBusqueda ===
                         "telefono"
                     ) {
+
                         return telefono.includes(
                             term
                         );
                     }
 
                     return (
-                        nombre.includes(term) ||
-                        email.includes(term) ||
-                        telefono.includes(term)
+                        nombre.includes(
+                            term
+                        ) ||
+                        email.includes(
+                            term
+                        ) ||
+                        telefono.includes(
+                            term
+                        )
                     );
                 }
             );
@@ -340,8 +380,10 @@ export default function SociosPage() {
     useEffect(() => {
 
         if (
-            page > totalPages
+            page >
+            totalPages
         ) {
+
             setPage(
                 totalPages
             );
@@ -359,10 +401,11 @@ export default function SociosPage() {
                 (page - 1) *
                 pageSize;
 
-            return sociosFiltrados.slice(
-                inicio,
-                inicio + pageSize
-            );
+            return sociosFiltrados
+                .slice(
+                    inicio,
+                    inicio + pageSize
+                );
 
         }, [
             sociosFiltrados,
@@ -377,15 +420,25 @@ export default function SociosPage() {
 
     function nuevoSocio() {
 
-        setSocioIdEditar(null);
-        setSocioEditar(null);
+        setSocioIdEditar(
+            null
+        );
+
+        setSocioEditar(
+            null
+        );
 
         setMostrarFormulario(
             true
         );
 
-        setError("");
-        setMensaje("");
+        setError(
+            ""
+        );
+
+        setMensaje(
+            ""
+        );
     }
 
     function editarSocio(
@@ -396,10 +449,17 @@ export default function SociosPage() {
             return;
         }
 
-        setMensaje("");
-        setError("");
+        setMensaje(
+            ""
+        );
 
-        setSocioIdEditar(id);
+        setError(
+            ""
+        );
+
+        setSocioIdEditar(
+            id
+        );
     }
 
     async function guardarSocio(
@@ -410,8 +470,13 @@ export default function SociosPage() {
             return;
         }
 
-        setGuardando(true);
-        setError("");
+        setGuardando(
+            true
+        );
+
+        setError(
+            ""
+        );
 
         try {
 
@@ -443,7 +508,9 @@ export default function SociosPage() {
 
                 const creado =
                     await socioService
-                        .crear(datos);
+                        .crear(
+                            datos
+                        );
 
                 setSocios(
                     (actuales) => [
@@ -457,8 +524,13 @@ export default function SociosPage() {
                 );
             }
 
-            setSocioIdEditar(null);
-            setSocioEditar(null);
+            setSocioIdEditar(
+                null
+            );
+
+            setSocioEditar(
+                null
+            );
 
             setMostrarFormulario(
                 false
@@ -476,8 +548,9 @@ export default function SociosPage() {
 
         } finally {
 
-            setGuardando(false);
-
+            setGuardando(
+                false
+            );
         }
     }
 
@@ -487,30 +560,27 @@ export default function SociosPage() {
             return;
         }
 
-        setSocioIdEditar(null);
-        setSocioEditar(null);
+        setSocioIdEditar(
+            null
+        );
+
+        setSocioEditar(
+            null
+        );
 
         setMostrarFormulario(
             false
         );
     }
 
-    /*
-     * Ya no ejecutamos DELETE
-     * directamente.
-     *
-     * Primero guardamos la entidad
-     * pendiente y luego ConfirmDialog
-     * pedira confirmacion.
-     */
     function solicitarEliminar(
         socio: SocioApi
     ) {
 
-        if (!BORRADO_HABILITADO) {
+        if (!puedeEliminar) {
 
             setError(
-                "El backend todavía no implementa DELETE para socios."
+                "Solo ADMINISTRADOR puede eliminar socios."
             );
 
             return;
@@ -518,6 +588,14 @@ export default function SociosPage() {
 
         setPendingDelete(
             socio
+        );
+
+        setError(
+            ""
+        );
+
+        setMensaje(
+            ""
         );
     }
 
@@ -534,20 +612,27 @@ export default function SociosPage() {
             socio.id
         );
 
-        setError("");
-        setMensaje("");
+        setError(
+            ""
+        );
+
+        setMensaje(
+            ""
+        );
 
         try {
 
-            await socioService.eliminar(
-                socio.id
-            );
+            await socioService
+                .eliminar(
+                    socio.id
+                );
 
             setSocios(
                 (actuales) =>
                     actuales.filter(
                         (item) =>
-                            item.id !== socio.id
+                            item.id !==
+                            socio.id
                     )
             );
 
@@ -569,8 +654,9 @@ export default function SociosPage() {
 
         } finally {
 
-            setEliminandoId(null);
-
+            setEliminandoId(
+                null
+            );
         }
     }
 
@@ -580,6 +666,7 @@ export default function SociosPage() {
             <header className="socios-crud__header">
 
                 <div>
+
                     <h1>
                         Gestión de Socios
                     </h1>
@@ -588,6 +675,7 @@ export default function SociosPage() {
                         Consulta, registro,
                         edición, búsqueda y paginación.
                     </p>
+
                 </div>
 
                 <div className="module-toolbar__actions">
@@ -599,7 +687,9 @@ export default function SociosPage() {
                             cargando ||
                             ocupada
                         }
-                        onClick={reload}
+                        onClick={
+                            reload
+                        }
                     >
                         Actualizar lista
                     </Button>
@@ -618,27 +708,33 @@ export default function SociosPage() {
                     </Button>
 
                 </div>
+
             </header>
 
             {mensaje && (
+
                 <div
                     className="socios-crud__success"
                     role="status"
                 >
                     {mensaje}
                 </div>
+
             )}
 
             {error && (
+
                 <div
                     className="socios-crud__error"
                     role="alert"
                 >
                     {error}
                 </div>
+
             )}
 
             {mostrarFormulario && (
+
                 <SocioForm
                     key={
                         socioEditar?.id ??
@@ -654,6 +750,7 @@ export default function SociosPage() {
                         cancelarFormulario
                     }
                 />
+
             )}
 
             <section className="filter-panel">
@@ -662,11 +759,15 @@ export default function SociosPage() {
 
                     <SearchInput
                         label="Buscar socio"
-                        value={search}
+                        value={
+                            search
+                        }
                         placeholder={
                             "Nombre, correo o teléfono"
                         }
-                        onChange={setSearch}
+                        onChange={
+                            setSearch
+                        }
                     />
 
                     <SelectFilter
@@ -676,34 +777,45 @@ export default function SociosPage() {
                         }
                         options={[
                             {
-                                value: "todos",
+                                value:
+                                    "todos",
                                 label:
                                     "Todos los campos"
                             },
                             {
-                                value: "nombre",
-                                label: "Nombre"
+                                value:
+                                    "nombre",
+                                label:
+                                    "Nombre"
                             },
                             {
-                                value: "email",
-                                label: "Correo"
+                                value:
+                                    "email",
+                                label:
+                                    "Correo"
                             },
                             {
-                                value: "telefono",
-                                label: "Teléfono"
+                                value:
+                                    "telefono",
+                                label:
+                                    "Teléfono"
                             }
                         ]}
-                        onChange={(value) =>
-                            setCampoBusqueda(
-                                value as CampoBusqueda
-                            )
+                        onChange={
+                            (value) =>
+                                setCampoBusqueda(
+                                    value as
+                                        CampoBusqueda
+                                )
                         }
                     />
 
                     <SelectFilter
                         label="Registros por página"
                         value={
-                            String(pageSize)
+                            String(
+                                pageSize
+                            )
                         }
                         options={[
                             {
@@ -719,21 +831,28 @@ export default function SociosPage() {
                                 label: "20"
                             }
                         ]}
-                        onChange={(value) =>
-                            setPageSize(
-                                Number(value)
-                            )
+                        onChange={
+                            (value) =>
+                                setPageSize(
+                                    Number(
+                                        value
+                                    )
+                                )
                         }
                     />
 
                 </div>
+
             </section>
 
             <p className="results-summary">
+
                 Mostrando{" "}
-                {sociosVisibles.length} de{" "}
+                {sociosVisibles.length}
+                {" "}de{" "}
                 {sociosFiltrados.length}
                 {" "}resultado(s).
+
             </p>
 
             {cargando ? (
@@ -742,7 +861,8 @@ export default function SociosPage() {
                     Cargando socios...
                 </p>
 
-            ) : sociosFiltrados.length === 0 ? (
+            ) : sociosFiltrados.length ===
+            0 ? (
 
                 <EmptyState
                     title="No se encontraron socios"
@@ -754,6 +874,7 @@ export default function SociosPage() {
             ) : (
 
                 <>
+
                     <SocioTable
                         socios={
                             sociosVisibles
@@ -771,12 +892,14 @@ export default function SociosPage() {
                             eliminandoId
                         }
                         permiteEliminar={
-                            BORRADO_HABILITADO
+                            puedeEliminar
                         }
                     />
 
                     <Pagination
-                        page={page}
+                        page={
+                            page
+                        }
                         totalPages={
                             totalPages
                         }
@@ -784,6 +907,7 @@ export default function SociosPage() {
                             setPage
                         }
                     />
+
                 </>
 
             )}
@@ -795,7 +919,7 @@ export default function SociosPage() {
                 title="Eliminar socio"
                 message={
                     pendingDelete
-                        ? `¿Deseas eliminar a ${pendingDelete.nombre}?`
+                        ? `¿Deseas eliminar a ${pendingDelete.nombre}? Si el socio está relacionado con membresías, reservas u otros datos, el backend puede rechazar la operación.`
                         : ""
                 }
                 confirmLabel="Eliminar"
@@ -806,7 +930,9 @@ export default function SociosPage() {
                     void confirmarEliminar()
                 }
                 onCancel={() =>
-                    setPendingDelete(null)
+                    setPendingDelete(
+                        null
+                    )
                 }
             />
 

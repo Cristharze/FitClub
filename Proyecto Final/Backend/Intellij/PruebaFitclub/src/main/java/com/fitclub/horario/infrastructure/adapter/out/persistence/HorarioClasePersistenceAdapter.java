@@ -26,7 +26,6 @@ public class HorarioClasePersistenceAdapter implements HorarioClaseRepositoryPor
 
     @Override
     public HorarioClase guardar(HorarioClase horario) {
-
         var clase = entityManager.getReference(
                 ClaseJpaEntity.class,
                 horario.getClaseId()
@@ -46,6 +45,12 @@ public class HorarioClasePersistenceAdapter implements HorarioClaseRepositoryPor
         return HorarioClasePersistenceMapper.toDomain(
                 repository.save(entity)
         );
+    }
+
+    @Override
+    public void eliminarPorId(Long id) {
+        repository.deleteById(id);
+        repository.flush();
     }
 
     @Override
@@ -78,7 +83,13 @@ public class HorarioClasePersistenceAdapter implements HorarioClaseRepositoryPor
     }
 
     @Override
-    public boolean existeSolapamientoExcluyendoId(Long id, Long instructorId, LocalDate fecha, LocalTime horaInicio, LocalTime horaFin) {
+    public boolean existeSolapamientoExcluyendoId(
+            Long id,
+            Long instructorId,
+            LocalDate fecha,
+            LocalTime horaInicio,
+            LocalTime horaFin) {
+
         return repository.existsByIdNotAndInstructor_IdAndFechaAndHoraInicioLessThanAndHoraFinGreaterThan(
                 id,
                 instructorId,
@@ -89,8 +100,16 @@ public class HorarioClasePersistenceAdapter implements HorarioClaseRepositoryPor
     }
 
     @Override
-    public List<HorarioClase> buscarPorInstructorYFecha(Long instructorId, LocalDate fecha) {
-        return repository.findByInstructor_IdAndFechaOrderByHoraInicioAsc(instructorId, fecha).stream()
+    public List<HorarioClase> buscarPorInstructorYFecha(
+            Long instructorId,
+            LocalDate fecha) {
+
+        return repository
+                .findByInstructor_IdAndFechaOrderByHoraInicioAsc(
+                        instructorId,
+                        fecha
+                )
+                .stream()
                 .map(HorarioClasePersistenceMapper::toDomain)
                 .toList();
     }
