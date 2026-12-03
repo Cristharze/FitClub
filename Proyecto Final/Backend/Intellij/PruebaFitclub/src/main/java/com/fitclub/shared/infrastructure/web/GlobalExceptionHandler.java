@@ -31,6 +31,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -321,6 +322,24 @@ public class GlobalExceptionHandler {
                                 403,
                                 "Forbidden",
                                 ex.getMessage(),
+                                request.getRequestURI()
+                        )
+                );
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiError>
+    handleArchivoGrande(
+            MaxUploadSizeExceededException ex,
+            HttpServletRequest request) {
+
+        return ResponseEntity
+                .status(413)
+                .body(
+                        ApiError.of(
+                                413,
+                                "Content Too Large",
+                                "El archivo supera el tamaño permitido",
                                 request.getRequestURI()
                         )
                 );

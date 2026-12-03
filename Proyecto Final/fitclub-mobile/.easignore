@@ -1,0 +1,12 @@
+# Lo que NO se sube a los servidores de Expo
+node_modules/
+.expo/
+dist/
+android/
+ios/
+.env
+.env.*
+*.log
+*.jks
+*.keystore
+*.key

@@ -4,6 +4,14 @@ export type Socio = Readonly<{
   id: number;
   nombre: string;
   email: string;
+  telefono: string;
+  fechaRegistro: string;
+}>;
+
+export type Plan = Readonly<{
+  id: number;
+  nombre: string;
+  duracionDias: number;
 }>;
 
 export type EstadoMembresia = 'ACTIVA' | 'VENCIDA' | 'SUSPENDIDA' | 'CANCELADA';
@@ -11,7 +19,7 @@ export type EstadoMembresia = 'ACTIVA' | 'VENCIDA' | 'SUSPENDIDA' | 'CANCELADA';
 export type Membresia = Readonly<{
   id: number;
   socioId: number;
-  plan: string;
+  planId: number;
   fechaInicio: string;
   fechaFin: string;
   estado: EstadoMembresia;
