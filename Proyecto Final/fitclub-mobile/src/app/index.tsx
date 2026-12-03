@@ -1,21 +1,23 @@
 ﻿import { Link } from 'expo-router';
 import { ScrollView, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MetricCard } from '../components/MetricCard';
-import { MEMBRESIAS, SOCIOS } from '../data/demoData';
+import { useFitClubStats } from '../hooks/useFitClubStats';
 import { PALETTE } from '../theme/palette';
 
 /** Ruta / : menu de la aplicacion. */
 export default function InicioScreen() {
+  const resumen = useFitClubStats();
   return (
     <ScrollView contentContainerStyle={styles.contenido}>
-      <Text style={styles.etiqueta}>PROGRAMACION APLICADA - GUIA 03</Text>
+      <Text style={styles.etiqueta}>PROGRAMACION APLICADA - GUIAS 07 A 13</Text>
       <Text style={styles.titulo}>FitClub Mobile</Text>
       <Text style={styles.descripcion}>
-        Navegacion entre pantallas con Expo Router, React Native y TypeScript.
+        Inicio de sesion y datos guardados en PostgreSQL.
       </Text>
       <View style={styles.metricas}>
-        <MetricCard etiqueta="Socios" valor={SOCIOS.length} />
-        <MetricCard etiqueta="Membresias" valor={MEMBRESIAS.length} />
+        <MetricCard etiqueta="Socios" valor={resumen.socios} />
+        <MetricCard etiqueta="Membresias" valor={resumen.membresias} />
+        <MetricCard etiqueta="Socios sin membresias" valor={resumen.sinMembresias} />
       </View>
       <Text style={styles.subtitulo}>Donde quieres entrar?</Text>
       <Link href="/socios" asChild>
@@ -30,13 +32,25 @@ export default function InicioScreen() {
           <Text style={styles.botonSub}>Consultar todas las membresias de prueba</Text>
         </Pressable>
       </Link>
+      <Link href="/remoto" asChild>
+        <Pressable style={styles.boton} accessibilityRole="link">
+          <Text style={styles.botonTitulo}>Area protegida {'>'}</Text>
+          <Text style={styles.botonSub}>Requiere iniciar sesion en el servidor</Text>
+        </Pressable>
+      </Link>
+      <Link href="/diagnostico" asChild>
+        <Pressable style={styles.boton} accessibilityRole="link">
+          <Text style={styles.botonTitulo}>Diagnostico de la API {'>'}</Text>
+          <Text style={styles.botonSub}>Comprobar la conexion con el backend</Text>
+        </Pressable>
+      </Link>
       <Link href="/ayuda" asChild>
         <Pressable style={styles.botonSuave} accessibilityRole="link">
           <Text style={styles.botonTitulo}>Acerca de esta guia</Text>
         </Pressable>
       </Link>
       <Text style={styles.aviso}>
-        Datos locales de demostracion: todavia NO existe consumo de API REST.
+        Los datos siguen en memoria: al recargar se pierden. El area protegida guarda en tu base de datos.
       </Text>
     </ScrollView>
   );
@@ -47,7 +61,7 @@ const styles = StyleSheet.create({
   etiqueta: { fontSize: 12, fontWeight: '800', color: PALETTE.acento },
   titulo: { marginTop: 8, fontSize: 28, fontWeight: '800', color: PALETTE.principal },
   descripcion: { marginTop: 10, lineHeight: 23, color: PALETTE.secundario },
-  metricas: { flexDirection: 'row', gap: 10, marginTop: 20 },
+  metricas: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 20 },
   subtitulo: { marginTop: 25, marginBottom: 12, color: PALETTE.principal, fontSize: 18, fontWeight: '800' },
   boton: {
     backgroundColor: PALETTE.superficie, borderRadius: 14, padding: 17,

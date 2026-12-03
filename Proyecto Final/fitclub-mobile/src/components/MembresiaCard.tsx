@@ -1,19 +1,23 @@
 ﻿import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import type { Membresia } from '../models/fitclub';
+import { PLANES } from '../data/demoData';
+import { nombreDePlan } from '../domain/membresias';
+import type { Membresia, Plan } from '../models/fitclub';
 import { PALETTE } from '../theme/palette';
 
 type Props = {
   membresia: Membresia;
   nombreSocio: string;
+  /** Los del servidor en el area protegida; si faltan, los de demostracion. */
+  planes?: readonly Plan[];
 };
 
-export function MembresiaCard({ membresia, nombreSocio }: Props) {
+export function MembresiaCard({ membresia, nombreSocio, planes = PLANES }: Props) {
   const activa = membresia.estado === 'ACTIVA';
   return (
     <View style={styles.tarjeta}>
       <View style={styles.fila}>
-        <Text style={styles.plan}>Plan {membresia.plan}</Text>
+        <Text style={styles.plan}>Plan {nombreDePlan(membresia.planId, planes)}</Text>
         <Text style={[styles.estado, !activa && styles.noActiva]}>
           {membresia.estado}
         </Text>

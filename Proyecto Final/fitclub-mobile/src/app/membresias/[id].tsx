@@ -1,16 +1,19 @@
 ﻿import { Link, useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { EmptyState } from '../../components/EmptyState';
 import { ReturnButton } from '../../components/ReturnButton';
-import { MEMBRESIAS, SOCIOS } from '../../data/demoData';
+import { PLANES } from '../../data/demoData';
+import { nombreDePlan, sePuedeModificar } from '../../domain/membresias';
+import { useFitClub } from '../../state/FitClubContext';
 import { PALETTE } from '../../theme/palette';
 import { leerIdPositivo } from '../../utils/routeParams';
 
 /** Ruta /membresias/101, /membresias/102, etc. */
 export default function DetalleMembresiaScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { socios, membresias, dispatch } = useFitClub();
   const membresiaId = leerIdPositivo(id);
-  const membresia = MEMBRESIAS.find((m) => m.id === membresiaId);
+  const membresia = membresias.find((m) => m.id === membresiaId);
 
   if (!membresia) {
     return (
@@ -25,16 +28,45 @@ export default function DetalleMembresiaScreen() {
     );
   }
 
-  const socio = SOCIOS.find((s) => s.id === membresia.socioId);
+  const socio = socios.find((s) => s.id === membresia.socioId);
+
+  function confirmarCancelacion(membresiaId: number) {
+    Alert.alert('Cancelar membresia', 'La membresia quedara como CANCELADA y no se podra modificar.', [
+      { text: 'Volver', style: 'cancel' },
+      {
+        text: 'Cancelar membresia',
+        style: 'destructive',
+        onPress: () => dispatch({ type: 'MEMBRESIA_CANCELAR', id: membresiaId }),
+      },
+    ]);
+  }
 
   return (
     <ScrollView contentContainerStyle={styles.contenido}>
       <ReturnButton destinoSiNoHayHistorial="/membresias" />
       <Text style={styles.etiqueta}>MEMBRESIA N. {membresia.id}</Text>
-      <Text style={styles.titulo}>Plan {membresia.plan}</Text>
+      <Text style={styles.titulo}>Plan {nombreDePlan(membresia.planId, PLANES)}</Text>
       <Text style={styles.dato}>Estado: {membresia.estado}</Text>
       <Text style={styles.dato}>Inicio: {membresia.fechaInicio}</Text>
       <Text style={styles.dato}>Fin: {membresia.fechaFin}</Text>
+      {sePuedeModificar(membresia) ? (
+        <>
+          <Link href={{ pathname: '/membresias/editar/[id]', params: { id: String(membresia.id) } }} asChild>
+            <Pressable style={styles.accion} accessibilityRole="link">
+              <Text style={styles.accionTexto}>Editar membresia</Text>
+            </Pressable>
+          </Link>
+          <Pressable
+            style={styles.peligro}
+            accessibilityRole="button"
+            onPress={() => confirmarCancelacion(membresia.id)}
+          >
+            <Text style={styles.peligroTexto}>Cancelar membresia</Text>
+          </Pressable>
+        </>
+      ) : (
+        <Text style={styles.dato}>Una membresia {membresia.estado} ya no se puede modificar.</Text>
+      )}
       <Text style={styles.subtitulo}>Socio titular</Text>
       <Text style={styles.dato}>{socio?.nombre ?? 'Socio no encontrado'}</Text>
       {socio ? (
@@ -61,6 +93,8 @@ const styles = StyleSheet.create({
   subtitulo: { fontSize: 18, fontWeight: '800', marginTop: 24, color: PALETTE.principal },
   dato: { marginTop: 10, color: PALETTE.secundario, lineHeight: 23 },
   accion: { marginTop: 17, backgroundColor: PALETTE.acentoClaro, padding: 17, borderRadius: 13 },
+  peligro: { marginTop: 10, borderWidth: 1, borderColor: PALETTE.error, padding: 16, borderRadius: 13 },
+  peligroTexto: { color: PALETTE.error, fontWeight: '800', textAlign: 'center' },
   accionTexto: { color: PALETTE.principal, fontWeight: '700', textAlign: 'center' },
   pie: { marginTop: 22, textAlign: 'center', lineHeight: 20, color: PALETTE.secundario },
 });

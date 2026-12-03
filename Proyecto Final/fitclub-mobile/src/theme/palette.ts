@@ -12,4 +12,5 @@ export const PALETTE = {
   sobreAcento: '#04211E',
   violeta: '#7C5CFF',
   azul: '#2E7CF6',
+  error: '#FF8A80',
 } as const;
