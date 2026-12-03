@@ -175,43 +175,40 @@ npm run lint
 
 # Arquitectura del frontend
 
-La aplicación está organizada por responsabilidades.
+La aplicación agrupa cada módulo en `src/features/`.
 
-```text
-src/
-├── app/
-│   └── manejo global de errores
-├── auth/
-│   ├── contexto de autenticación
-│   ├── almacenamiento del JWT
-│   ├── permisos
-│   └── protección de rutas
-├── components/
-│   ├── formularios
-│   ├── tablas
-│   ├── calendario
-│   └── componentes UI reutilizables
-├── config/
-│   └── variables de entorno
-├── hooks/
-│   └── hooks reutilizables
-├── layouts/
-│   └── estructura principal de la aplicación
-├── models/
-│   └── contratos y modelos TypeScript
-├── pages/
-│   └── páginas de cada módulo
-├── routes/
-│   └── definición de rutas
-├── services/
-│   └── comunicación con la API REST
-├── styles/
-│   └── estilos globales
-├── test/
-│   └── configuración de pruebas
-└── utils/
-    └── utilidades
-```
+| Carpeta | Contenido |
+| --- | --- |
+| `src/features/` | auth, usuarios, socios, planes, membresias, instructores, clases, horarios, reservas, asistencias, notificaciones y reportes |
+| `features/<modulo>/pages/` | Pantalla del módulo y coordinación de acciones |
+| `features/<modulo>/components/` | Formularios y tablas del módulo |
+| `features/<modulo>/services/` | Operaciones de la API de ese módulo |
+| `features/<modulo>/models/` | Modelos de los registros recibidos |
+| `features/<modulo>/types/` | Tipos de formularios y peticiones, donde se necesitan |
+| `features/<modulo>/hooks/` | Carga y estado del módulo, donde hay hooks propios |
+| `features/<modulo>/utils/` | Validaciones y funciones del módulo, donde se necesitan |
+| `features/<modulo>/styles/` | Estilos específicos de la pantalla |
+| `src/api/apiClient.ts` | URL, JWT, fetch, JSON y errores HTTP |
+| `src/components/common/` | Header y Sidebar |
+| `src/components/ui/` | Botones, modal, filtros, paginación y estados vacíos reutilizables |
+| `src/shared/` | Hook useAsyncList, manejo de abortos y tipo de respuesta paginada |
+| `src/config/env.ts` | Lectura de VITE_API_URL |
+| `src/routes/AppRouter.tsx` | Rutas y protección según el rol |
+| `src/layouts/` | Estructura común con Outlet |
+| `src/pages/` | Dashboard, Acerca, acceso denegado y página 404 |
+| `src/styles/` | Colores globales, UI, formularios y tablas compartidas |
+
+El arranque sigue `index.html → main.tsx → BrowserRouter → App → AppRouter`.
+El layout compone Header, Sidebar y Outlet. Para listar socios, SociosPage usa useSocios,
+que delega en useAsyncList y socioService. apiClient centraliza la comunicación HTTP.
+Los formularios notifican el guardado mediante callbacks a su página.
+
+Socios, Membresías, Planes y Clases tienen tipos de formulario y validaciones en sus propias carpetas.
+Membresías carga su lista, historial, socios y planes desde useMembresias.
+El contrato de esta versión usa planId y conserva sus operaciones de suspender,
+reactivar y cancelar.
+
+Para cambiar colores compartidos, edita `src/styles/tokens.css`.
 
 ---
 
@@ -629,7 +626,7 @@ Cancelar membresía
 La comunicación con el backend está centralizada en:
 
 ```text
-src/services/apiClient.ts
+src/api/apiClient.ts
 ```
 
 Se manejan respuestas como:
@@ -706,3 +703,14 @@ npm run lint
 **Frontend:** React + TypeScript  
 **Backend:** Java 21 + Spring Boot  
 **Base de datos:** PostgreSQL
+
+## Verificación de la reorganización
+
+Se verificaron la compilación de producción y las 17 pruebas existentes del proyecto.
+También se realizaron 23 comprobaciones con un navegador y una API simulada para
+revisar pantallas, permisos, búsqueda, paginación, registro, edición y eliminación de
+socios, y registro de membresías con IDs numéricos.
+
+El linter termina sin errores y conserva 33 avisos del código de origen, principalmente
+sobre actualizaciones de estado dentro de efectos de React.
+La integración con la API real se comprueba al iniciar el backend y abrir el frontend.

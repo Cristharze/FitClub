@@ -1,16 +1,16 @@
-import AppRoutes
-    from "./routes/AppRoutes";
+import AppRouter
+    from "./routes/AppRouter";
 
 import {
     AuthProvider
-} from "./auth/AuthContext";
+} from "./features/auth/context/AuthContext";
 
 function App() {
 
     return (
         <AuthProvider>
 
-            <AppRoutes />
+            <AppRouter />
 
         </AuthProvider>
     );

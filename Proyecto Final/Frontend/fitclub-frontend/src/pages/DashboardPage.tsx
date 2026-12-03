@@ -6,7 +6,7 @@ import {
 
 import {
     useAuth
-} from "../auth/AuthContext";
+} from "../features/auth/context/AuthContext";
 
 import {
     Button
@@ -22,40 +22,38 @@ import {
 
 import {
     useClases
-} from "../hooks/useClases";
+} from "../features/clases/hooks/useClases";
 
 import {
     useHorarios
-} from "../hooks/useHorarios";
+} from "../features/horarios/hooks/useHorarios";
 
 import {
     useInstructores
-} from "../hooks/useInstructores";
+} from "../features/instructores/hooks/useInstructores";
 
 import {
     usePlanes
-} from "../hooks/usePlanes";
+} from "../features/planes/hooks/usePlanes";
 
 import type {
     Membresia
-} from "../models/Membresia";
+} from "../features/membresias/models/Membresia";
 
-import type {
-    HorarioApi,
-    ReporteOcupacionApi
-} from "../models/ApiModels";
+import type { HorarioApi } from "../features/horarios/models/Horario";
+import type { ReporteOcupacionApi } from "../features/reportes/models/ReporteOcupacion";
 
 import {
     membresiaService
-} from "../services/membresiaService";
+} from "../features/membresias/services/membresiaService";
 
 import {
     reporteService
-} from "../services/reporteService";
+} from "../features/reportes/services/reporteService";
 
 import {
     isAbortError
-} from "../utils/isAbortError";
+} from "../shared/utils/isAbortError";
 
 import "./Dashboard.css";
 
