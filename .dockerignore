@@ -1,0 +1,13 @@
+# Carpetas que el servidor NO necesita para construir el backend
+Archivos Profe
+Laboratorios
+Pasos y guías
+Proyecto Parcial
+docs
+Proyecto Final/Frontend
+Proyecto Final/fitclub-mobile
+**/node_modules
+**/target
+**/.idea
+**/archivos-dev
+.git
