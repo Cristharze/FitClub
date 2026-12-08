@@ -1,21 +1,17 @@
-﻿import { Link } from 'expo-router';
-import { useCallback } from 'react';
+import { Link } from 'expo-router';
 import { Alert, Pressable, ScrollView, Text } from 'react-native';
-import { EstadoCarga } from '../../components/EstadoCarga';
+import { DashboardAdmin } from '../../components/DashboardAdmin';
 import { ReturnButton } from '../../components/ReturnButton';
-import { useCarga } from '../../hooks/useCarga';
-import { apiRequest, mensajeDeError } from '../../infra/http/apiClient';
+import { mensajeDeError } from '../../infra/http/apiClient';
 import { useAuth } from '../../state/AuthContext';
 import { ESTILOS } from '../../theme/estilos';
 
-/** Respuesta de GET /api/auth/me */
-type UsuarioActual = { nombre: string; email: string; rol: string };
+import { puedeGestionar } from '../../domain/permisos';
 
 /** Ruta /remoto : datos guardados en PostgreSQL. Solo se llega con sesion. */
 export default function AreaProtegidaScreen() {
-  const { logout } = useAuth();
-  const pedir = useCallback(() => apiRequest<UsuarioActual>('/auth/me'), []);
-  const { datos: usuario, error, cargando, recargar } = useCarga(pedir);
+  const { usuario, logout } = useAuth();
+  const gestionar = puedeGestionar(usuario?.rol);
 
   async function salir() {
     try {
@@ -34,25 +30,62 @@ export default function AreaProtegidaScreen() {
           {usuario.nombre} ({usuario.email}) - rol {usuario.rol}
         </Text>
       ) : null}
-      <EstadoCarga cargando={cargando} error={error} alReintentar={() => void recargar()} />
-      <Link href="/remoto/socios" asChild>
-        <Pressable style={ESTILOS.boton} accessibilityRole="link">
-          <Text style={ESTILOS.botonTexto}>Socios</Text>
-        </Pressable>
-      </Link>
-      <Link href="/remoto/membresias" asChild>
-        <Pressable style={ESTILOS.boton} accessibilityRole="link">
-          <Text style={ESTILOS.botonTexto}>Membresias</Text>
-        </Pressable>
-      </Link>
-      <Link href="/remoto/offline" asChild>
+      {usuario?.rol === 'ADMINISTRADOR' && <DashboardAdmin />}
+      {gestionar && (
+        <>
+          <Link href="/remoto/socios" asChild>
+            <Pressable style={ESTILOS.boton} accessibilityRole="link">
+              <Text style={ESTILOS.botonTexto}>Socios</Text>
+            </Pressable>
+          </Link>
+          <Link href="/remoto/membresias" asChild>
+            <Pressable style={ESTILOS.boton} accessibilityRole="link">
+              <Text style={ESTILOS.botonTexto}>Membresias</Text>
+            </Pressable>
+          </Link>
+          <Link href="/remoto/offline" asChild>
+            <Pressable style={ESTILOS.botonSuave} accessibilityRole="link">
+              <Text style={ESTILOS.botonSuaveTexto}>Sin conexion y sincronizacion</Text>
+            </Pressable>
+          </Link>
+          <Link href="/remoto/fotos" asChild>
+            <Pressable style={ESTILOS.botonSuave} accessibilityRole="link">
+              <Text style={ESTILOS.botonSuaveTexto}>Camara y fotos</Text>
+            </Pressable>
+          </Link>
+        </>
+      )}
+      {usuario?.rol === 'ADMINISTRADOR' && (
+        <Link href="/remoto/usuarios" asChild>
+          <Pressable style={ESTILOS.boton} accessibilityRole="link">
+            <Text style={ESTILOS.botonTexto}>Usuarios</Text>
+          </Pressable>
+        </Link>
+      )}
+      {usuario?.rol === 'SOCIO' && (
+        <>
+          <Link href="/remoto/mis-membresias" asChild>
+            <Pressable style={ESTILOS.boton} accessibilityRole="link">
+              <Text style={ESTILOS.botonTexto}>Mis membresias</Text>
+            </Pressable>
+          </Link>
+          <Link href="/remoto/mis-reservas" asChild>
+            <Pressable style={ESTILOS.boton} accessibilityRole="link">
+              <Text style={ESTILOS.botonTexto}>Mis reservas</Text>
+            </Pressable>
+          </Link>
+        </>
+      )}
+      {usuario?.rol === 'INSTRUCTOR' && (
+        <Link href="/remoto/mis-horarios" asChild>
+          <Pressable style={ESTILOS.boton} accessibilityRole="link">
+            <Text style={ESTILOS.botonTexto}>Mis horarios</Text>
+          </Pressable>
+        </Link>
+      )}
+      <Link href="/diagnostico" asChild>
         <Pressable style={ESTILOS.botonSuave} accessibilityRole="link">
-          <Text style={ESTILOS.botonSuaveTexto}>Sin conexion y sincronizacion</Text>
-        </Pressable>
-      </Link>
-      <Link href="/remoto/fotos" asChild>
-        <Pressable style={ESTILOS.botonSuave} accessibilityRole="link">
-          <Text style={ESTILOS.botonSuaveTexto}>Camara y fotos</Text>
+          <Text style={ESTILOS.botonSuaveTexto}>Configurar servidor / Diagnostico API</Text>
         </Pressable>
       </Link>
       <Pressable accessibilityRole="button" onPress={() => void salir()} style={ESTILOS.peligro}>

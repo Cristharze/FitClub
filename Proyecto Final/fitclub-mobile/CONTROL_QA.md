@@ -1,4 +1,4 @@
-﻿# Control de calidad - FitClub movil
+# Control de calidad - FitClub movil
 
 ## Niveles
 - Unitario: reglas y reducer con Vitest, sin red ni Android (carpeta tests).
@@ -25,3 +25,27 @@ resultado obtenido, captura y correccion. Nunca incluir tokens ni contrasenas.
 | Id | Prueba | Esperado | Obtenido | Fecha |
 |----|--------|----------|----------|-------|
 |    |        |          |          |       |
+
+## Verificaciones adicionales de V3 antes de la APK
+
+- [ ] Guardar IP de la PC, probar /health, cerrar y reabrir; debe conservarse.
+- [ ] Probar dirección 10.0.2.2 en Pixel 7 y la IP LAN en dispositivo físico.
+- [ ] Probar una IP incorrecta: error controlado; volver a guardar la correcta.
+- [ ] Iniciar sesión con ADMINISTRADOR, RECEPCION, SOCIO e INSTRUCTOR.
+- [ ] Verificar menús, botones DELETE y bloqueo al navegar a rutas ajenas.
+- [ ] Verificar consultas propias con datos de prueba de socio/instructor asociados.
+- [ ] Verificar 401 sin JWT y 403 con rol no autorizado en Swagger, sin exponer el JWT.
+- [ ] Cerrar sesión y pulsar Atrás: no deben reaparecer pantallas privadas.
+- [ ] Cambiar servidor con sesión: debe cerrar sesión, sin reutilizar el JWT.
+- [ ] Probar copia SQLite, reinicio sin red, cambios pendientes y sincronización;
+      verificar que otra sesión no pueda ver la copia anterior.
+- [ ] Ejecutar `npm.cmd test`: se esperan 34 casos, incluidos los 10 nuevos.
+- [ ] Probar foto y CRUD real con backend actualizado.
+- [ ] Instalar APK V3 y abrir sin Metro ni Expo Go.
+
+## Actualización Usuarios
+
+Se añaden 9 casos a los 34 originales: total 43. Comprobados mediante Node con
+aserciones equivalentes (43/43); sintaxis e imports relativos: 94 archivos sin errores.
+TypeScript estricto del nuevo dominio/modelos y permisos: correcto. Falta ejecutar
+Vitest real, typecheck completo, Expo Doctor y las pruebas funcionales Android.

@@ -1,0 +1,10 @@
+{
+  "src/infra/http/clientesApi.ts": "REEMPLAZAR/CREAR",
+  "src/app/remoto/index.tsx": "REEMPLAZAR/CREAR",
+  "src/app/remoto/clientes/index.tsx": "REEMPLAZAR/CREAR",
+  "src/app/remoto/clientes/nuevo.tsx": "REEMPLAZAR/CREAR",
+  "src/app/remoto/clientes/[id].tsx": "REEMPLAZAR/CREAR",
+  "src/app/remoto/clientes/editar/[id].tsx": "REEMPLAZAR/CREAR",
+  "src/app/index.tsx": "REEMPLAZAR/CREAR",
+  "src/app/_layout.tsx": "REEMPLAZAR/CREAR"
+}

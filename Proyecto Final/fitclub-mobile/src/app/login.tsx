@@ -1,6 +1,6 @@
-﻿import { Redirect } from 'expo-router';
+import { Link, Redirect } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CampoTexto } from '../components/CampoTexto';
 import { ContenedorFormulario } from '../components/ContenedorFormulario';
 import { MensajeError } from '../components/MensajeError';
@@ -10,7 +10,7 @@ import { PALETTE } from '../theme/palette';
 
 /** Ruta /login */
 export default function LoginScreen() {
-  const { token, cargando, aviso, login } = useAuth();
+  const { token, cargando, aviso, login, apiUrl } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -63,6 +63,12 @@ export default function LoginScreen() {
         secureTextEntry
       />
       <MensajeError mensaje={error} />
+      <Text style={styles.aviso}>Servidor: {apiUrl}</Text>
+      <Link href="/diagnostico" asChild>
+        <Pressable accessibilityRole="link" disabled={enviando}>
+          <Text style={styles.aviso}>Configurar servidor / Diagnostico API</Text>
+        </Pressable>
+      </Link>
     </ContenedorFormulario>
   );
 }

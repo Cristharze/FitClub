@@ -1,4 +1,4 @@
-﻿import type { MembresiaFormValue } from '../../domain/validaciones';
+import type { MembresiaFormValue } from '../../domain/validaciones';
 import type { Membresia } from '../../models/fitclub';
 import { apiRequest, jsonBody } from './apiClient';
 
@@ -11,6 +11,7 @@ export function aPayload({ socioId, planId, fechaInicio }: MembresiaFormValue): 
 }
 
 export const membresiasApi = {
+  mias: () => apiRequest<Membresia[]>('/membresias/mias'),
   listar: (socioId?: number) =>
     apiRequest<Membresia[]>(socioId === undefined ? '/membresias' : `/membresias?socioId=${socioId}`),
   obtener: (id: number) => apiRequest<Membresia>(`/membresias/${id}`),

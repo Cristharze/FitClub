@@ -1,7 +1,6 @@
-﻿import { tokenStorage } from '../../security/tokenStorage';
+import { tokenStorage } from '../../security/tokenStorage';
 
-/** La URL sale de .env (raiz del proyecto). 10.0.2.2 es tu PC vista desde el emulador. */
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:8080/api';
+import { obtenerApiUrl } from './serverConfig';
 
 /** El servidor SI respondio, pero con un error. status es el codigo HTTP. */
 export class ApiError extends Error {
@@ -18,16 +17,25 @@ export function alVencerSesion(accion: (() => void) | null) {
   avisarSesionVencida = accion;
 }
 
-export async function apiRequest<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
+export async function apiRequest<T>(
+  ruta: string,
+  opciones: RequestInit = {},
+  tokenLogin?: string,
+): Promise<T> {
   if (!ruta.startsWith('/')) throw new Error('La ruta debe comenzar con /');
-  // El login no lleva token: es la peticion que sirve para conseguirlo.
-  const token = ruta === '/auth/login' ? null : await tokenStorage.leer().catch(() => null);
+  const url = obtenerApiUrl();
+  // Login y health son publicos: no deben enviar el JWT.
+  const publica = ruta === '/auth/login' || ruta === '/health';
+  const token = publica ? null : tokenLogin ?? await tokenStorage.leer();
+  if (url !== obtenerApiUrl()) {
+    throw new Error('Cambio el servidor. Repite la operacion.');
+  }
   const control = new AbortController();
   const limite = setTimeout(() => control.abort(), 10000);
   let respuesta: Response;
   let texto: string;
   try {
-    respuesta = await fetch(`${API_URL}${ruta}`, {
+    respuesta = await fetch(`${url}${ruta}`, {
       ...opciones,
       signal: control.signal,
       headers: {
@@ -48,6 +56,11 @@ export async function apiRequest<T>(ruta: string, opciones: RequestInit = {}): P
     clearTimeout(limite);
   }
 
+  if (url !== obtenerApiUrl() ||
+      (!publica && !tokenLogin && token !== await tokenStorage.leer())) {
+    throw new Error('Cambio la sesion o el servidor. Repite la operacion.');
+  }
+
   let datos: unknown = null;
   let esJson = true;
   if (texto) {
@@ -60,7 +73,8 @@ export async function apiRequest<T>(ruta: string, opciones: RequestInit = {}): P
   if (!respuesta.ok) {
     // 401 con token = vencido o no valido: se cierra la sesion.
     // 403 NO la cierra: la sesion es valida, pero el rol no tiene permiso.
-    if (respuesta.status === 401 && token && (await tokenStorage.leer()) === token) {
+    if (respuesta.status === 401 && token && !tokenLogin &&
+        url === obtenerApiUrl() && (await tokenStorage.leer()) === token) {
       await tokenStorage.borrar();
       avisarSesionVencida?.();
     }

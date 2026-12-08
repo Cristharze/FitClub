@@ -1,0 +1,6 @@
+{
+  "src/infra/http/apiClient.ts": "REEMPLAZAR/CREAR",
+  "src/app/diagnostico.tsx": "REEMPLAZAR/CREAR",
+  "src/app/index.tsx": "REEMPLAZAR/CREAR",
+  "src/app/_layout.tsx": "REEMPLAZAR/CREAR"
+}

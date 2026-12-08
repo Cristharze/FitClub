@@ -1,0 +1,53 @@
+Sintaxis e imports relativos: 84 archivos, 0 errores.
+
+Configuracion del servidor
+PASS acepta IP de la computadora sin puerto
+PASS conserva la URL del emulador
+PASS respeta HTTPS
+PASS rechaza URLs de recursos y credenciales
+PASS rechaza entradas invalidas
+
+Permisos de la interfaz
+PASS administrador y recepcion pueden gestionar
+PASS solo administrador puede eliminar
+PASS socio solo entra en consultas propias
+PASS instructor solo entra en sus horarios
+PASS sin rol no entra en rutas privadas
+
+Relacion Socio - Membresia (1:N)
+PASS Ana tiene dos membresias
+PASS Diego no tiene membresias
+PASS Ana no se puede eliminar
+PASS Diego si se puede eliminar
+PASS detecta un correo repetido sin importar mayusculas
+PASS solo acepta socios existentes
+PASS genera el siguiente id local
+
+Reducer
+PASS no elimina un socio con membresias
+PASS elimina un socio sin membresias sin modificar el estado anterior
+PASS cancelar es un borrado logico
+
+Sincronizacion sin conexion
+PASS envia si el servidor no cambio
+PASS no repite un cambio ya aplicado
+PASS detecta un conflicto
+
+Formulario de socio
+PASS quita espacios y pasa el correo a minusculas
+PASS acepta un socio correcto
+PASS exige nombre
+PASS rechaza correo sin formato
+PASS rechaza telefono de 6 digitos
+
+Formulario de membresia
+PASS acepta datos correctos
+PASS rechaza un socio que no existe
+PASS rechaza una fecha imposible
+
+Id de la ruta y foto
+PASS solo acepta enteros positivos
+PASS rechaza fotos de mas de 4 MB
+PASS rechaza formatos distintos de JPEG y PNG
+
+Casos ejecutados con Node y aserciones equivalentes (NO Vitest): 34 aprobados, 0 fallidos.

@@ -1,0 +1,18 @@
+# Windows PowerShell: probar contratos antes de abrir React Native
+$base = 'http://localhost:8080/api'
+Invoke-RestMethod "$base/health"
+Invoke-RestMethod "$base/clientes"
+Invoke-RestMethod "$base/vehiculos?clienteId=1"
+# Crear cliente nuevo, el ID y version son asignados por servidor:
+$body = @{ nombre='Rosa de Prueba'; correo='rosa@prueba.test'; activo=$true } | ConvertTo-Json
+$nuevo = Invoke-RestMethod "$base/clientes" -Method POST -ContentType 'application/json' -Body $body
+$nuevo
+# Crear vehículo asociado a este cliente:
+$veh = @{ clienteId=$nuevo.id; placa='SCZ-8888'; marca='Toyota'; modelo='Yaris' } | ConvertTo-Json
+Invoke-RestMethod "$base/vehiculos" -Method POST -ContentType 'application/json' -Body $veh
+# Guía 11: con seguridad activada, solicitar un JWT de DEMOSTRACIÓN:
+$login = @{ username='profesor'; password='Clave123!' } | ConvertTo-Json
+$sesion = Invoke-RestMethod "$base/auth/login" -Method POST -ContentType 'application/json' -Body $login
+$headers = @{ Authorization="Bearer $($sesion.accessToken)" }
+Invoke-RestMethod "$base/clientes" -Headers $headers
+# No mostrar el token en capturas, Git ni entregas públicas.

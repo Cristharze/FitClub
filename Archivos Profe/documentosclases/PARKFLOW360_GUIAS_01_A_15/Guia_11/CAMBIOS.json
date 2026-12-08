@@ -1,0 +1,9 @@
+{
+  "src/security/tokenStorage.ts": "REEMPLAZAR/CREAR",
+  "src/state/AuthContext.tsx": "REEMPLAZAR/CREAR",
+  "src/infra/http/apiClient.ts": "REEMPLAZAR/CREAR",
+  "src/app/login.tsx": "REEMPLAZAR/CREAR",
+  "src/app/remoto/_layout.tsx": "REEMPLAZAR/CREAR",
+  "src/app/remoto/index.tsx": "REEMPLAZAR/CREAR",
+  "src/app/_layout.tsx": "REEMPLAZAR/CREAR"
+}
