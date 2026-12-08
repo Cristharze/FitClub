@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "FitClub",
-    "slug": "fitclub-mobile",
+    "name": "FitClub V3",
+    "slug": "fitclub-mobile-v3",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -10,14 +10,15 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "com.regazados.fitclub",
+      "package": "com.fitclub.mobilev3",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 1
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -43,7 +44,7 @@
         }
       ]
     ],
-    "scheme": "fitclub",
+    "scheme": "fitclubv3",
     "experiments": {
       "typedRoutes": true
     },
@@ -54,9 +55,9 @@
         }
       },
       "eas": {
-        "projectId": "64c554f1-2168-46fe-96fc-94a7b7dc8cd0"
+        "projectId": "03fe3cfe-8dfa-4cdd-8c6a-5dcb4aa61efe"
       }
     },
-    "owner": "mushito007"
+    "owner": "javiercaye"
   }
 }

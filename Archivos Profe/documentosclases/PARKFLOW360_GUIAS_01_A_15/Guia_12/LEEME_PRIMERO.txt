@@ -1,0 +1,14 @@
+GUÍA 12: SQLite, caché, trabajo sin conexión y sincronización controlada
+
+INSTRUCCIONES PARA EL ESTUDIANTE
+1) Requisito: terminar Guía 11; usar el MISMO proyecto Expo.
+2) Leer Word o PDF completo antes de copiar archivos.
+3) En el documento figura cada archivo completo con ruta exacta y operación CREAR / REEMPLAZAR.
+4) CODIGO_ACUMULADO/ incluye todo el código existente al finalizar esta guía.
+5) Copiar src/ sobre el src/ del proyecto previo, no sobre el raíz sin confirmar la ruta.
+6) Conservar package.json, lockfile, app.json y tsconfig.json del Expo original.
+7) Ejecutar instalaciones de esta guía y npx tsc --noEmit.
+8) Comprobar emulador y pruebas que explica el Word/PDF.
+9) En Guías 08-15 se requiere adaptar o arrancar backend Spring Boot.
+
+LÍMITE: El ejemplo sincroniza solamente actualizaciones de clientes existentes. No ofrece altas offline, resolución automática de conflictos ni promesas de sincronización garantizada; para producción harían falta IDs idempotentes, política de conflictos y pruebas más profundas.

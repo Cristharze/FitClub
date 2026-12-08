@@ -1,0 +1,6 @@
+{
+  "src/offline/cache.ts": "REEMPLAZAR/CREAR",
+  "src/app/remoto/offline.tsx": "REEMPLAZAR/CREAR",
+  "src/app/remoto/offline/[id].tsx": "REEMPLAZAR/CREAR",
+  "src/app/remoto/index.tsx": "REEMPLAZAR/CREAR"
+}

@@ -1,0 +1,8 @@
+{
+  "src/domain/parkingRules.ts": "REEMPLAZAR/CREAR",
+  "src/domain/contracts.ts": "REEMPLAZAR/CREAR",
+  "src/infra/local/ParkingLocalRepository.ts": "REEMPLAZAR/CREAR",
+  "src/hooks/useParkingStats.ts": "REEMPLAZAR/CREAR",
+  "src/state/parkingReducer.ts": "REEMPLAZAR/CREAR",
+  "src/app/index.tsx": "REEMPLAZAR/CREAR"
+}

@@ -1,0 +1,5 @@
+{
+  "src/infra/http/fotosApi.ts": "REEMPLAZAR/CREAR",
+  "src/app/remoto/fotos.tsx": "REEMPLAZAR/CREAR",
+  "src/app/remoto/index.tsx": "REEMPLAZAR/CREAR"
+}

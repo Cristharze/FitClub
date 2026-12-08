@@ -1,4 +1,4 @@
-﻿import { useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { mensajeDeError } from '../infra/http/apiClient';
 
@@ -16,6 +16,7 @@ export function useCarga<T>(pedir: () => Promise<T>) {
   const recargar = useCallback(async () => {
     const mio = ++turno.current;
     setCargando(true);
+    setDatos(null);
     setError('');
     try {
       const respuesta = await pedir();

@@ -1,0 +1,14 @@
+GUÍA 10: CRUD real de Vehículos y persistencia de la relación 1:N
+
+INSTRUCCIONES PARA EL ESTUDIANTE
+1) Requisito: terminar Guía 09; usar el MISMO proyecto Expo.
+2) Leer Word o PDF completo antes de copiar archivos.
+3) En el documento figura cada archivo completo con ruta exacta y operación CREAR / REEMPLAZAR.
+4) CODIGO_ACUMULADO/ incluye todo el código existente al finalizar esta guía.
+5) Copiar src/ sobre el src/ del proyecto previo, no sobre el raíz sin confirmar la ruta.
+6) Conservar package.json, lockfile, app.json y tsconfig.json del Expo original.
+7) Ejecutar instalaciones de esta guía y npx tsc --noEmit.
+8) Comprobar emulador y pruebas que explica el Word/PDF.
+9) En Guías 08-15 se requiere adaptar o arrancar backend Spring Boot.
+
+LÍMITE: El laboratorio remoto usa el esquema REST de referencia. Si el backend personal usa distintas rutas o DTO, deben adaptarse los adaptadores clientesApi y vehiculosApi sin modificar reglas de dominio ni pantallas.

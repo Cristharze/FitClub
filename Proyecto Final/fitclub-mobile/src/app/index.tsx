@@ -1,4 +1,4 @@
-﻿import { Link } from 'expo-router';
+import { Link } from 'expo-router';
 import { ScrollView, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MetricCard } from '../components/MetricCard';
 import { useFitClubStats } from '../hooks/useFitClubStats';
@@ -12,7 +12,7 @@ export default function InicioScreen() {
       <Text style={styles.etiqueta}>PROGRAMACION APLICADA - GUIAS 07 A 13</Text>
       <Text style={styles.titulo}>FitClub Mobile</Text>
       <Text style={styles.descripcion}>
-        Inicio de sesion y datos guardados en PostgreSQL.
+        Practica local con datos ficticios. El area protegida usa PostgreSQL.
       </Text>
       <View style={styles.metricas}>
         <MetricCard etiqueta="Socios" valor={resumen.socios} />
@@ -40,7 +40,7 @@ export default function InicioScreen() {
       </Link>
       <Link href="/diagnostico" asChild>
         <Pressable style={styles.boton} accessibilityRole="link">
-          <Text style={styles.botonTitulo}>Diagnostico de la API {'>'}</Text>
+          <Text style={styles.botonTitulo}>Configurar servidor / Diagnostico API {'>'}</Text>
           <Text style={styles.botonSub}>Comprobar la conexion con el backend</Text>
         </Pressable>
       </Link>

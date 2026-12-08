@@ -1,4 +1,4 @@
-﻿import { Link, useLocalSearchParams } from 'expo-router';
+import { Link, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
 import { Alert, Pressable, ScrollView, Text } from 'react-native';
 import { EstadoCarga } from '../../../components/EstadoCarga';
@@ -8,6 +8,8 @@ import { nombreDePlan, sePuedeModificar } from '../../../domain/membresias';
 import { membresiasApi } from '../../../infra/http/membresiasApi';
 import { planesApi } from '../../../infra/http/planesApi';
 import { sociosApi } from '../../../infra/http/sociosApi';
+import { puedeEliminar } from '../../../domain/permisos';
+import { useAuth } from '../../../state/AuthContext';
 import { ESTILOS } from '../../../theme/estilos';
 import { leerIdPositivo } from '../../../utils/routeParams';
 
@@ -15,6 +17,8 @@ export default function DetalleMembresiaRemotaScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const membresiaId = leerIdPositivo(id);
   const { enviando, enviar } = useEnvio();
+  const { usuario } = useAuth();
+  const eliminar = puedeEliminar(usuario?.rol);
 
   const pedir = useCallback(async () => {
     if (!membresiaId) throw new Error('El ID de la ruta no es valido.');
@@ -28,6 +32,7 @@ export default function DetalleMembresiaRemotaScreen() {
   const { datos, error, cargando, recargar } = useCarga(pedir);
 
   function confirmarCancelar(idMembresia: number) {
+    if (!eliminar) return;
     Alert.alert('Cancelar membresia', 'Quedara como CANCELADA y no se podra modificar.', [
       { text: 'Volver', style: 'cancel' },
       {
@@ -69,14 +74,16 @@ export default function DetalleMembresiaRemotaScreen() {
                   <Text style={ESTILOS.botonSuaveTexto}>Editar membresia</Text>
                 </Pressable>
               </Link>
-              <Pressable
-                style={ESTILOS.peligro}
-                accessibilityRole="button"
-                disabled={enviando}
-                onPress={() => confirmarCancelar(datos.membresia.id)}
-              >
-                <Text style={ESTILOS.peligroTexto}>Cancelar membresia</Text>
-              </Pressable>
+              {eliminar && (
+                <Pressable
+                  style={ESTILOS.peligro}
+                  accessibilityRole="button"
+                  disabled={enviando}
+                  onPress={() => confirmarCancelar(datos.membresia.id)}
+                >
+                  <Text style={ESTILOS.peligroTexto}>Cancelar membresia</Text>
+                </Pressable>
+              )}
             </>
           ) : null}
         </>

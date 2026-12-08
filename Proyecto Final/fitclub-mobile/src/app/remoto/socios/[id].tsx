@@ -1,4 +1,4 @@
-﻿import { Link, useLocalSearchParams, useRouter } from 'expo-router';
+import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { Alert, Pressable, ScrollView, Text } from 'react-native';
 import { EmptyState } from '../../../components/EmptyState';
@@ -9,6 +9,8 @@ import { useEnvio } from '../../../hooks/useEnvio';
 import { membresiasApi } from '../../../infra/http/membresiasApi';
 import { planesApi } from '../../../infra/http/planesApi';
 import { sociosApi } from '../../../infra/http/sociosApi';
+import { puedeEliminar } from '../../../domain/permisos';
+import { useAuth } from '../../../state/AuthContext';
 import { ESTILOS } from '../../../theme/estilos';
 import { leerIdPositivo } from '../../../utils/routeParams';
 
@@ -17,6 +19,8 @@ export default function DetalleSocioRemotoScreen() {
   const router = useRouter();
   const socioId = leerIdPositivo(id);
   const { enviando, enviar } = useEnvio();
+  const { usuario } = useAuth();
+  const eliminar = puedeEliminar(usuario?.rol);
 
   const pedir = useCallback(async () => {
     if (!socioId) throw new Error('El ID de la ruta no es valido.');
@@ -30,6 +34,7 @@ export default function DetalleSocioRemotoScreen() {
   const { datos, error, cargando, recargar } = useCarga(pedir);
 
   function confirmarEliminar(idSocio: number, nombre: string) {
+    if (!eliminar) return;
     Alert.alert('Eliminar de la base de datos', `\u00bfEliminar a ${nombre}?`, [
       { text: 'Cancelar', style: 'cancel' },
       {
@@ -62,14 +67,16 @@ export default function DetalleSocioRemotoScreen() {
               <Text style={ESTILOS.botonSuaveTexto}>Editar socio</Text>
             </Pressable>
           </Link>
-          <Pressable
-            style={ESTILOS.peligro}
-            accessibilityRole="button"
-            disabled={enviando}
-            onPress={() => confirmarEliminar(datos.socio.id, datos.socio.nombre)}
-          >
-            <Text style={ESTILOS.peligroTexto}>Eliminar socio</Text>
-          </Pressable>
+          {eliminar && (
+            <Pressable
+              style={ESTILOS.peligro}
+              accessibilityRole="button"
+              disabled={enviando}
+              onPress={() => confirmarEliminar(datos.socio.id, datos.socio.nombre)}
+            >
+              <Text style={ESTILOS.peligroTexto}>Eliminar socio</Text>
+            </Pressable>
+          )}
           <Text style={ESTILOS.subtitulo}>Membresias ({datos.membresias.length})</Text>
           <Link
             href={{ pathname: '/remoto/membresias/nuevo', params: { socioId: String(datos.socio.id) } }}

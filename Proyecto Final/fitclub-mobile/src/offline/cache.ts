@@ -1,4 +1,4 @@
-﻿import * as SQLite from 'expo-sqlite';
+import * as SQLite from 'expo-sqlite';
 import { decidirEnvio } from '../domain/sincronizacion';
 import type { SocioFormValue } from '../domain/validaciones';
 import { ApiError, mensajeDeError } from '../infra/http/apiClient';
@@ -17,10 +17,19 @@ type FilaPendiente = {
   base_telefono: string;
 };
 
+let cacheId: string | null = null;
 let apertura: Promise<SQLite.SQLiteDatabase> | null = null;
 
-async function abrir() {
-  const db = await SQLite.openDatabaseAsync('fitclub_offline.db');
+/** Cada inicio de sesion tiene su propia copia y cola. */
+export function seleccionarCache(id: string | null) {
+  if (cacheId !== id) {
+    cacheId = id;
+    apertura = null;
+  }
+}
+
+async function abrir(id: string) {
+  const db = await SQLite.openDatabaseAsync(`fitclub_${id}.db`);
   // execAsync solo con SQL fijo. Los datos del usuario van siempre como parametros (?).
   await db.execAsync(`
     CREATE TABLE IF NOT EXISTS socios_cache (
@@ -37,8 +46,10 @@ async function abrir() {
 }
 
 function baseDeDatos() {
-  apertura ??= abrir().catch((error) => {
-    apertura = null;
+  if (!cacheId) throw new Error('No hay sesion para acceder a la copia local.');
+  const id = cacheId;
+  apertura ??= abrir(id).catch((error) => {
+    if (cacheId === id) apertura = null;
     throw error;
   });
   return apertura;
@@ -63,8 +74,10 @@ export async function buscarEnCache(id: number): Promise<Socio | null> {
 
 /** Reemplaza la copia local por la del servidor. No toca los cambios pendientes. */
 export async function descargarSocios(): Promise<number> {
-  const remotos = await sociosApi.listar(); // si falla la red, la copia anterior se conserva
+  const id = cacheId;
   const db = await baseDeDatos();
+  const remotos = await sociosApi.listar();
+  if (cacheId !== id) throw new Error('Cambio la sesion.');
   await db.withTransactionAsync(async () => {
     await db.runAsync('DELETE FROM socios_cache');
     for (const socio of remotos) await guardarEnCache(db, socio);
@@ -74,6 +87,10 @@ export async function descargarSocios(): Promise<number> {
 
 export async function listarPendientes(): Promise<Pendiente[]> {
   const db = await baseDeDatos();
+  return leerPendientes(db);
+}
+
+async function leerPendientes(db: SQLite.SQLiteDatabase): Promise<Pendiente[]> {
   const filas = await db.getAllAsync<FilaPendiente>('SELECT * FROM cambios_pendientes ORDER BY socio_id');
   return filas.map((f) => ({
     socioId: f.socio_id,
@@ -103,10 +120,12 @@ export async function descartarPendiente(socioId: number): Promise<void> {
 
 /** Envio manual. Un cambio rechazado NUNCA se borra de la cola. */
 export async function sincronizarPendientes(): Promise<{ aplicados: number; fallidos: string[] }> {
+  const id = cacheId;
   const db = await baseDeDatos();
   let aplicados = 0;
   const fallidos: string[] = [];
-  for (const p of await listarPendientes()) {
+  for (const p of await leerPendientes(db)) {
+    if (cacheId !== id) break;
     try {
       let servidor = await sociosApi.obtener(p.socioId);
       const decision = decidirEnvio(p.base, p.cambio, servidor);
@@ -114,9 +133,11 @@ export async function sincronizarPendientes(): Promise<{ aplicados: number; fall
         fallidos.push(`${p.cambio.nombre}: otra persona lo cambio en el servidor.`);
         continue;
       }
+      if (cacheId !== id) break;
       if (decision === 'ENVIAR') servidor = await sociosApi.editar(p.socioId, p.cambio);
+      if (cacheId !== id) break;
       await guardarEnCache(db, servidor);
-      await descartarPendiente(p.socioId);
+      await db.runAsync('DELETE FROM cambios_pendientes WHERE socio_id = ?', p.socioId);
       aplicados += 1;
     } catch (error) {
       fallidos.push(`${p.cambio.nombre}: ${mensajeDeError(error)}`);

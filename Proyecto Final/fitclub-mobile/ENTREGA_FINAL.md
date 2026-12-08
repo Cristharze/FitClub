@@ -1,11 +1,11 @@
-# FitClub movil - Entrega
+# FitClub Mobile V3 - Entrega
 
 ## Datos
 - Nombre del estudiante:
 - Proyecto y relacion 1:N: FitClub, Socio -> Membresia
 - Repositorio y commit de entrega:
 - Versiones: Expo SDK 58, React Native 0.88, Node:
-- APK de prueba (enlace de la compilacion): https://expo.dev/accounts/mushito007/projects/fitclub-mobile/builds/b2e7c1e5-27fa-4766-a4c6-5df5285467e5
+- APK de prueba (enlace de la compilacion): pendiente de compilar V3
 - Backend: Spring Boot local en el puerto 8080 con PostgreSQL
 
 ## Evidencias

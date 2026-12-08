@@ -1,0 +1,8 @@
+{
+  "src/infra/http/vehiculosApi.ts": "REEMPLAZAR/CREAR",
+  "src/app/remoto/vehiculos/index.tsx": "REEMPLAZAR/CREAR",
+  "src/app/remoto/vehiculos/nuevo.tsx": "REEMPLAZAR/CREAR",
+  "src/app/remoto/vehiculos/[id].tsx": "REEMPLAZAR/CREAR",
+  "src/app/remoto/vehiculos/editar/[id].tsx": "REEMPLAZAR/CREAR",
+  "src/app/remoto/index.tsx": "REEMPLAZAR/CREAR"
+}

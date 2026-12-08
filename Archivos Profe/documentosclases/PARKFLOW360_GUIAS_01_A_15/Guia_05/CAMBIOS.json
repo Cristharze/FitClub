@@ -1,0 +1,14 @@
+{
+  "src/state/parkingReducer.ts": "REEMPLAZAR/CREAR",
+  "src/state/ParkingContext.tsx": "REEMPLAZAR/CREAR",
+  "src/components/ClienteForm.tsx": "REEMPLAZAR/CREAR",
+  "src/app/_layout.tsx": "REEMPLAZAR/CREAR",
+  "src/app/clientes/nuevo.tsx": "REEMPLAZAR/CREAR",
+  "src/app/clientes/editar/[id].tsx": "REEMPLAZAR/CREAR",
+  "src/app/clientes/index.tsx": "REEMPLAZAR/CREAR",
+  "src/app/clientes/[id].tsx": "REEMPLAZAR/CREAR",
+  "src/app/index.tsx": "REEMPLAZAR/CREAR",
+  "src/app/vehiculos/index.tsx": "REEMPLAZAR/CREAR",
+  "src/app/vehiculos/nuevo.tsx": "REEMPLAZAR/CREAR",
+  "src/app/vehiculos/[id].tsx": "REEMPLAZAR/CREAR"
+}

@@ -1,0 +1,6 @@
+{
+  "eas.json": "REEMPLAZAR/CREAR",
+  ".env.example": "REEMPLAZAR/CREAR",
+  "ENTREGA_FINAL.md": "REEMPLAZAR/CREAR",
+  "scripts/verificar_entrega.ps1": "REEMPLAZAR/CREAR"
+}

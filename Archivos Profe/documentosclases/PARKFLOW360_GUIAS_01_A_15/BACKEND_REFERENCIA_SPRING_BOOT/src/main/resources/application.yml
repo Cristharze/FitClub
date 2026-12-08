@@ -1,0 +1,23 @@
+server:
+  port: ${PORT:8080}
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/parkflow360}
+    username: ${DB_USER:parkflow}
+    password: ${DB_PASSWORD:dev_only_change}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update # SOLO LABORATORIO. Producción: Flyway y validate.
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+parkflow:
+  security:
+    required: ${PARKFLOW_AUTH_REQUIRED:false}
+  jwt:
+    secret: ${PARKFLOW_JWT_SECRET:replace-this-for-production-32-bytes!}
+  demo:
+    user: ${PARKFLOW_DEMO_USER:profesor}
+    password: ${PARKFLOW_DEMO_PASSWORD:Clave123!}
