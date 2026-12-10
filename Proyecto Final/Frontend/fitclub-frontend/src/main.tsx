@@ -1,3 +1,4 @@
+import { BrowserRouter } from "react-router-dom";
 import {
     StrictMode
 } from "react";
@@ -27,7 +28,9 @@ createRoot(
 
         <AppErrorBoundary>
 
-            <App />
+            <BrowserRouter>
+                <App />
+            </BrowserRouter>
 
         </AppErrorBoundary>
 

@@ -30,6 +30,7 @@ export function ConfirmDialog({
             open={open}
             title={title}
             onClose={onCancel}
+            busy={confirming}
         >
             <p>{message}</p>
 
@@ -40,6 +41,7 @@ export function ConfirmDialog({
                     variant="secondary"
                     disabled={confirming}
                     onClick={onCancel}
+                    data-modal-initial-focus
                 >
                     Cancelar
                 </Button>

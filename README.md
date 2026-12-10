@@ -1,127 +1,238 @@
 # FitClub
 
-- Sistema académico full-stack para la gestión de **socios** y **membresías** de un gimnasio o centro deportivo.
+- Sistema académico full-stack (web + móvil) para la gestión de un **centro deportivo**: socios, planes, membresías, instructores, clases, horarios, reservas, asistencia, notificaciones y reportes de ocupación.
 - **Proyecto PA-08 — Membresías, Clases y Reservas de Centro Deportivo** · Programación Aplicada · Gestión 2026-2.
-- Esta versión trabaja con **dos entidades relacionadas (Socio 1:N Membresía)** para demostrar la arquitectura completa de punta a punta: React → API REST → Spring Boot → PostgreSQL.
+- Arquitectura de punta a punta: **React (web) y React Native (móvil) → API REST con JWT → Spring Boot (hexagonal) → PostgreSQL con Flyway**.
 
 ## 1. Problema
 
-- Un gimnasio que registra a sus socios y sus membresías en planillas o cuadernos no tiene una fuente única y validada de quiénes son sus socios ni qué membresía tiene cada uno.
-- Es fácil duplicar socios, dejar datos incompletos (correo o teléfono inválidos) o registrar membresías sin un socio real asociado.
-- No hay visibilidad rápida de cuántos socios y membresías existen, de qué tipo son ni cuánto cuestan.
+- Un centro deportivo que controla socios, membresías, clases y reservas en planillas, cuadernos o mensajería no tiene una fuente única y validada de quién puede entrenar, qué clases tienen cupo ni quién asistió.
+- Es fácil duplicar socios, reservar clases llenas, permitir que un socio sin membresía vigente reserve, asignar a un instructor dos clases a la misma hora o perder el historial de cambios de una membresía.
+- No hay visibilidad rápida de la ocupación de las clases ni comunicación ordenada con los socios.
 
 ## 2. Objetivo del MVP
 
-- Construir un sistema web que permita registrar y consultar socios y sus membresías con datos validados, garantizando que cada membresía pertenezca a un socio existente (relación 1:N con integridad referencial en la base de datos).
+- Construir una solución web y móvil que permita administrar socios, planes, membresías, instructores, clases, horarios, reservas, asistencia, notificaciones y métricas de ocupación, respetando las reglas de negocio del centro deportivo y **sin procesar cobros reales**.
 
 ## 3. Actores principales
 
-- **Personal del gimnasio (Administrador / Recepción)** — registra socios, registra membresías y consulta la información desde la aplicación web.
-- **Socio** — persona inscrita en el gimnasio; es la entidad principal del sistema y puede tener varias membresías a lo largo del tiempo.
+| Actor | Responsabilidad |
+|---|---|
+| **Administrador** | Configura catálogos (planes, clases, instructores, horarios), usuarios y supervisa toda la operación. |
+| **Recepción** | Opera el día a día: registra socios, membresías, reservas y asistencia. |
+| **Instructor** | Consulta sus horarios y clases, y registra la asistencia de sus alumnos. |
+| **Socio** | Consulta sus membresías, reserva o cancela clases y revisa sus notificaciones (autoservicio, principalmente desde la app móvil). |
 
-## 4. Alcance inicial
+Los cuatro actores existen como roles del sistema (`ADMINISTRADOR`, `RECEPCION`, `INSTRUCTOR`, `SOCIO`) y los permisos se resuelven con **JWT** en el backend.
 
-El MVP comprende los siguientes módulos:
+## 4. Alcance
 
-- **Socios:** registrar, listar, buscar y consultar por id. Nombre, email único y teléfono de 7 a 10 dígitos.
-- **Membresías:** registrar, listar, filtrar y consultar por id. Tipo (`MENSUAL`, `TRIMESTRAL`, `ANUAL`), fechas de inicio y fin, precio y socio dueño.
-- **Dashboard:** total de socios, total de membresías, membresías mensuales y precio promedio.
-- **Manejo de errores:** respuestas consistentes 400 (datos inválidos), 404 (no existe), 409 (conflicto, por ejemplo email duplicado) y 500.
-- **Documentación de la API:** Swagger / OpenAPI.
+### 4.1 Módulos implementados
 
-### Endpoints de la API
+| Módulo | Qué permite |
+|---|---|
+| **Autenticación y usuarios** | Login con JWT (`/api/auth/login`), perfil actual (`/api/auth/me`), gestión de usuarios y roles, vínculo usuario ↔ socio/instructor. |
+| **Socios** | Registrar, listar, buscar, consultar, editar y subir foto del socio. |
+| **Planes** | Catálogo de planes (CRUD). |
+| **Membresías** | Registrar, consultar, suspender, reactivar y cancelar; el socio consulta las suyas (`/mias`). |
+| **Historial de membresía** | Auditoría de cada cambio de estado de una membresía (fecha y usuario). |
+| **Instructores** | CRUD de instructores. |
+| **Clases** | CRUD de clases con cupo máximo. |
+| **Horarios** | Programación de clases por instructor, sin solapamientos; el instructor consulta los suyos (`/mios`). |
+| **Reservas** | Reservar, cancelar (con marca de cancelación tardía), listar por socio y por horario; autoservicio del socio (`/mias`). |
+| **Asistencia** | Registro de asistencia sobre reservas válidas; vista del instructor (`/mis-clases`). |
+| **Notificaciones** | Avisos a socios y marcado como leído. |
+| **Reportes** | Ocupación por horario y por clase. |
+| **Salud** | `GET /api/health` para verificar que la API está arriba. |
 
-| Método | Ruta | Descripción |
+### 4.2 Reglas de negocio implementadas
+
+| ID | Regla | Dónde se valida |
 |---|---|---|
-| `GET` | `/api/socios` | Lista todos los socios |
-| `GET` | `/api/socios/{id}` | Consulta un socio (404 si no existe) |
-| `POST` | `/api/socios` | Registra un socio (201) |
-| `GET` | `/api/membresias` | Lista todas las membresías |
-| `GET` | `/api/membresias/{id}` | Consulta una membresía (404 si no existe) |
-| `POST` | `/api/membresias` | Registra una membresía para un socio existente (201) |
+| RN-01 | Una membresía tiene fecha de inicio/fin y estado. | `membresia` + `historialmembresia` |
+| RN-02 | Sólo socios con membresía vigente pueden reservar clases restringidas. | `ReservaClaseService` / `MembresiaService` |
+| RN-03 | Cada clase tiene cupo máximo y no admite sobre-reserva. | `ClaseService` / `ReservaClaseService` |
+| RN-04 | No se permiten reservas duplicadas del mismo socio para una clase. | `ReservaDuplicadaException` |
+| RN-05 | La asistencia sólo se registra sobre reservas válidas. | `AsistenciaService` (`AsistenciaDuplicadaException`) |
+| RN-06 | Las cancelaciones tardías se marcan (sin cobro). Límite configurable: `fitclub.reserva.limite-cancelacion-horas=2`. | `ReservaClase` |
+| RN-07 | Un instructor no puede tener clases solapadas. | `InstructorHorarioSolapadoException` |
+| RN-08 | No se procesan pagos reales ni información bancaria. | Decisión de alcance |
+
+### 4.3 Manejo de errores
+
+Respuestas consistentes desde `GlobalExceptionHandler`: **400** (datos inválidos), **401/403** (sin sesión / sin permiso), **404** (no existe), **409** (conflicto: email duplicado, reserva duplicada, cupo lleno, horario solapado) y **500**.
 
 ## 5. Fuera de alcance
 
-- Autenticación, usuarios y roles (login).
-- Planes, clases, instructores, horarios, reservas, asistencia y notificaciones.
-- **Procesamiento de pagos reales:** prohibido por las reglas de negocio del proyecto. El sistema registra el precio de la membresía, pero no cobra.
+- **Procesamiento de pagos reales** e información bancaria: prohibido por las reglas del proyecto. El sistema registra precios, pero no cobra.
+- Facturación fiscal.
+- Control de acceso físico (torniquetes, lectores biométricos o QR en puerta).
+- Envío real de correos/SMS/push: las notificaciones se gestionan dentro del sistema.
 
-Cualquier exclusión concreta adicional deberá registrarse como supuesto o decisión del proyecto y validarse con el docente.
+Cualquier exclusión adicional debe registrarse como supuesto o decisión del proyecto y validarse con el docente.
 
-## 6. Stack objetivo del semestre
+## 6. Stack del proyecto
 
-- Backend: Java 21 + Spring Boot (arquitectura hexagonal: puertos IN/OUT y adaptadores)
-- Persistencia: Spring Data JPA / Hibernate (`ddl-auto=validate`)
-- Base de datos: PostgreSQL, schema `fitclub`
-- Web: React + TypeScript + Vite + React Router
-- Pruebas API: Postman / Swagger (OpenAPI)
-- Pruebas frontend: Vitest + Testing Library
-- Versionado: Git + GitHub
-- IDEs: IntelliJ IDEA (backend), WebStorm (frontend), DataGrip (base de datos)
+| Capa | Tecnología |
+|---|---|
+| Backend | Java 21 + Spring Boot 4 · arquitectura hexagonal (puertos IN/OUT y adaptadores) · Spring Security + JWT |
+| Persistencia | Spring Data JPA / Hibernate (`ddl-auto=validate`) |
+| Base de datos | PostgreSQL 17 · schema `fitclub` · migraciones con **Flyway** (V1–V6) |
+| Web | React 19 + TypeScript + Vite + React Router |
+| Móvil | React Native + TypeScript con Expo (expo-router, SQLite offline, SecureStore) |
+| Documentación API | Swagger / OpenAPI (springdoc) |
+| Pruebas | Vitest + Testing Library (web), pruebas de dominio (móvil), Postman / Swagger (API) |
+| Contenedores / despliegue | Dockerfile del backend (despliegue en Render) · `docker-compose.yml` con PostgreSQL |
+| Versionado | Git + GitHub |
+| IDEs | IntelliJ IDEA (backend), WebStorm (frontend), DataGrip (base de datos), Android Studio SDK (móvil) |
 
 ## 7. Estado actual
 
-- **Backend:** API REST de Socio y Membresía con arquitectura hexagonal, validación con Jakarta Validation, persistencia JPA en PostgreSQL, relación 1:N Socio–Membresía, manejo global de errores (`GlobalExceptionHandler`), CORS configurado para el frontend y documentación Swagger.
-- **Frontend:** aplicación web en React + TypeScript con layout y menú (Inicio, Socios, Membresías, Acerca), formularios controlados con validación, búsqueda, filtros, paginación, dashboard, `ErrorBoundary`, hooks reutilizables (`useAsyncList`) y pruebas automatizadas con Vitest.
+- **Backend:** API REST completa de los 10 módulos de PA-08 más autenticación, con arquitectura hexagonal, validación con Jakarta Validation, JWT por roles, auditoría de membresías y de reservas/asistencia, subida de fotos de socios, CORS para el frontend y Swagger.
+- **Base de datos:** 11 tablas en el schema `fitclub` creadas por Flyway (`socio`, `plan`, `membresia`, `historial_membresia`, `instructor`, `clase`, `horario_clase`, `reserva_clase`, `asistencia`, `notificacion`, `usuario`).
+- **Frontend web:** login, rutas protegidas por rol, dashboard y pantallas de Socios, Planes, Membresías, Instructores, Clases, Horarios, Reservas, Asistencias, Notificaciones, Reportes y Usuarios; formularios validados, búsqueda, filtros, paginación, `ErrorBoundary` y pruebas con Vitest.
+- **App móvil (FitClub V3):** login contra el backend, gestión de socios, membresías y usuarios, autoservicio del socio (mis membresías, mis reservas, mis horarios), fotos con cámara, modo offline con SQLite y pantalla de **Diagnóstico** para cambiar la URL del servidor. APK `FitClub-v1.0.1` (Android 7.0 o superior).
+- **Despliegue:** backend publicado en Render (`https://fitclub-dv4o.onrender.com/api`), al que apunta la APK por defecto.
 
-## 8. Documentación
+## 8. Estructura del repositorio
 
-- `docs/01-vision/vision-v0.1.md` — visión, problema, objetivos y alcance.
-- `Pasos y guías/` — guías del equipo (Git, GitHub, IntelliJ, DataGrip, Postman, Swagger, arquitectura hexagonal, defensa individual).
-- `LAbs/Mapas Conceptuales/` — mapas conceptuales por bloque temático.
+```text
+FitClub/
+├── Proyecto Final/                  ← versión que se usa para la demostración
+│   ├── Backend/
+│   │   ├── crear_bd_fitclub.sql         script DataGrip: usuario y base de datos
+│   │   ├── corregir_rol_bdfitclub.sql   script DataGrip: agregar atributos al rol existente
+│   │   └── Intellij/PruebaFitclub/      Spring Boot (pom.xml, Flyway en src/main/resources/db/migration)
+│   ├── Frontend/fitclub-frontend/   React + TypeScript + Vite
+│   └── fitclub-mobile/              React Native + Expo
+├── Proyecto Parcial/                versiones de los parciales
+├── docs/01-vision/                  visión del proyecto
+├── Pasos y guías/                   guías del equipo (Git, IntelliJ, DataGrip, Postman, Swagger, hexagonal, defensa)
+├── Laboratorios/                    actividades y mapas conceptuales
+├── Archivos Profe/                  material entregado por el docente
+└── Dockerfile                       imagen del backend para Render
+```
 
-### Cómo ejecutarlo
+## 9. Cómo ejecutarlo en local
+
+### 9.1 Requisitos
+
+- Java 21, Node.js 20+ y npm, PostgreSQL 17 (con su servicio iniciado), IntelliJ IDEA, WebStorm y DataGrip.
+- Para la app móvil: un celular Android con **Depuración USB** activada, o un emulador, y `adb` (Android SDK Platform-Tools).
 
 ```bash
 git clone https://github.com/Javier758-ux/FitClub.git
 ```
 
-1. **Base de datos (DataGrip):** conectado como `postgres`, crear el rol `pruebafitclub_admin`, la base `pruebafitclub`, el schema `fitclub` y las tablas `socio` y `membresia`. Como el proyecto usa `ddl-auto=validate`, Hibernate no crea tablas: la base es la fuente de verdad.
-2. **Backend (IntelliJ):** ejecutar `PruebaFitclubApplication`. La API queda en `http://localhost:8080` y Swagger en `http://localhost:8080/swagger-ui/index.html`.
-3. **Frontend (WebStorm):** crear `.env.development` con `VITE_API_URL=http://localhost:8080/api`, luego `npm install` y `npm run dev`. La aplicación queda en `http://localhost:5173`.
+### 9.2 Base de datos (DataGrip)
 
-## 9. Regla de trabajo
+Parámetros que exige el backend (`application.properties`):
 
-Cada cambio importante debe ser comprensible, trazable y defendible. El repositorio es la fuente de verdad del proyecto.
+| Parámetro | Valor |
+|---|---|
+| Host / puerto | `localhost:5432` |
+| Base de datos | `newfitclub` |
+| Usuario | `bdfitclub` |
+| Contraseña | `12345` (sólo desarrollo local) |
+| Schema | `fitclub` (lo crea Flyway) |
 
-- Commits claros que describan el cambio realizado.
-- No subir contraseñas, tokens, archivos `.env` con secretos ni `node_modules/`.
-- Antes de `git add .`, verificar que el `.gitignore` esté correctamente configurado.
+1. En DataGrip, crear un Data Source PostgreSQL con el usuario **`postgres`** a la base `postgres`.
+2. Abrir y ejecutar `Proyecto Final/Backend/crear_bd_fitclub.sql` sentencia por sentencia (Ctrl+Enter). Crea el rol con **LOGIN, SUPERUSER, CREATEDB, CREATEROLE, INHERIT** y la base con `OWNER = bdfitclub`, `ENCODING = 'UTF8'`, `TEMPLATE = template0`.
+   - Si el rol ya existía sin esos atributos, ejecutar `corregir_rol_bdfitclub.sql` **conectado como `postgres`** (un rol no puede darse permisos a sí mismo).
+3. Crear un segundo Data Source: `localhost:5432`, base `newfitclub`, usuario `bdfitclub`, contraseña `12345`.
+4. **No hace falta crear tablas a mano:** Flyway crea el schema `fitclub` y las 11 tablas al arrancar el backend.
+5. Para ver las tablas en DataGrip: *Properties → Schemas → marcar `fitclub`* y luego *Refresh*. Por defecto DataGrip sólo muestra `public`.
+
+### 9.3 Backend (IntelliJ IDEA)
+
+1. Abrir `Proyecto Final/Backend/Intellij/PruebaFitclub` (proyecto Maven, JDK 21).
+2. Ejecutar `com.fitclub.PruebaFitclubApplication`.
+3. Verificar en consola que Flyway aplicó V1–V6 y `Tomcat started on port 8080`.
+
+| Recurso | URL |
+|---|---|
+| API | `http://localhost:8080/api` |
+| Salud | `http://localhost:8080/api/health` |
+| Swagger | `http://localhost:8080/swagger-ui/index.html` |
+
+**Usuario administrador inicial:** `admin@fitclub.com` / `Admin123*` (configurable con `FITCLUB_ADMIN_EMAIL` y `FITCLUB_ADMIN_PASSWORD`).
+
+### 9.4 Frontend (WebStorm)
+
+```bash
+cd "Proyecto Final/Frontend/fitclub-frontend"
+npm install
+npm run dev
+```
+
+La aplicación queda en `http://localhost:5173` y usa `VITE_API_URL=http://localhost:8080/api` (ya definido en `.env.development`). Pruebas: `npm run test:run`.
+
+### 9.5 App móvil (APK)
+
+1. Instalar la APK en el celular por USB:
+   ```bash
+   adb install -r FitClub-v1.0.1.apk
+   ```
+2. Por defecto la app usa el servidor de Render. Para usar el **backend local** por el cable USB:
+   ```bash
+   adb reverse tcp:8080 tcp:8080
+   ```
+   y en la app ir a **Configurar servidor / Diagnóstico API** → `http://localhost:8080/api`.
+   - En el emulador de Android la URL es `http://10.0.2.2:8080/api`.
+   - Por Wi-Fi: `http://<IP-de-la-PC>:8080/api` (misma red y puerto 8080 permitido en el firewall).
+3. Iniciar sesión en **Área protegida** con un usuario del sistema.
+
+Para compilar la app desde el código: `cd "Proyecto Final/fitclub-mobile"`, `npm install`, `npx expo start` (ver `README_V3.md` y `ENTREGA_FINAL.md`).
+
+### 9.6 Problemas frecuentes
+
+| Síntoma | Causa probable | Solución |
+|---|---|---|
+| `password authentication failed for user "bdfitclub"` | El rol no existe o la contraseña es otra | Ejecutar `crear_bd_fitclub.sql` como `postgres` |
+| `permission denied` al crear rol o base | Se está ejecutando como `bdfitclub` | Cambiar la conexión del script a `postgres` |
+| Flyway: `Schema-validation: missing table` | Base vacía con `ddl-auto=validate` sin Flyway | Verificar `spring.flyway.enabled=true` y reiniciar el backend |
+| No se ven tablas en DataGrip | Sólo está seleccionado el schema `public` | Properties → Schemas → marcar `fitclub` → Refresh |
+| El servicio de PostgreSQL no existe / no arranca | Instalación dañada | Reinstalar PostgreSQL 17 apuntando al mismo *Data Directory* |
+| La app móvil no conecta al backend local | Falta el túnel USB o la URL es incorrecta | `adb reverse tcp:8080 tcp:8080` y revisar la URL en Diagnóstico |
 
 ## 10. Diagrama ER
 
 ```mermaid
 erDiagram
     SOCIO ||--o{ MEMBRESIA : "tiene"
-
-    SOCIO {
-        BIGINT id PK
-        VARCHAR nombre
-        VARCHAR email UK
-        VARCHAR telefono
-        DATE fecha_registro
-    }
-
-    MEMBRESIA {
-        BIGINT id PK
-        VARCHAR tipo "MENSUAL | TRIMESTRAL | ANUAL"
-        DATE fecha_inicio
-        DATE fecha_fin
-        NUMERIC precio
-        BIGINT socio_id FK
-    }
+    PLAN ||--o{ MEMBRESIA : "define"
+    MEMBRESIA ||--o{ HISTORIAL_MEMBRESIA : "registra cambios"
+    CLASE ||--o{ HORARIO_CLASE : "se programa en"
+    INSTRUCTOR ||--o{ HORARIO_CLASE : "dicta"
+    SOCIO ||--o{ RESERVA_CLASE : "reserva"
+    HORARIO_CLASE ||--o{ RESERVA_CLASE : "recibe"
+    RESERVA_CLASE ||--o| ASISTENCIA : "genera"
+    SOCIO ||--o{ NOTIFICACION : "recibe"
+    USUARIO |o--o| SOCIO : "perfil"
+    USUARIO |o--o| INSTRUCTOR : "perfil"
 ```
 
-- **Relación 1:N:** un socio puede tener muchas membresías; cada membresía pertenece a un solo socio.
-- La clave foránea `socio_id` vive en la tabla hija (`membresia`) y referencia a `socio.id`.
-- `email` es único: no se pueden registrar dos socios con el mismo correo (409 Conflict).
+- Las claves foráneas viven en las tablas hijas (`membresia.socio_id`, `membresia.plan_id`, `horario_clase.clase_id`, `horario_clase.instructor_id`, `reserva_clase.socio_id`, `reserva_clase.horario_clase_id`, `asistencia.reserva_clase_id`, etc.).
+- El modelo completo está en las migraciones `Proyecto Final/Backend/Intellij/PruebaFitclub/src/main/resources/db/migration/V1…V6`.
 
-## 11. Documentación Técnica
+## 11. Regla de trabajo
 
-Toda la arquitectura del sistema, el tablero de trabajo, las decisiones del equipo y los incidentes y lecciones aprendidas se encuentran documentados en nuestro espacio de trabajo:
+Cada cambio importante debe ser comprensible, trazable y defendible. El repositorio es la fuente de verdad del proyecto.
 
-- [Ver Documentación Oficial en Notion](https://app.notion.com/p/3e68c96c494981ffa550ea4e3c061821)
-- [Tablero de Proyecto en Notion](https://app.notion.com/p/e460159e6acb44ac98182893bc991c69)
+- Commits claros que describan el cambio realizado.
+- No subir contraseñas reales, tokens, archivos `.env` con secretos ni `node_modules/`. La contraseña `12345` y el secreto JWT por defecto son **sólo para desarrollo local**.
+- Antes de `git add .`, verificar que el `.gitignore` esté correctamente configurado.
+- Los cambios de base de datos se hacen con una **nueva migración Flyway** (`V7__...sql`), nunca editando una migración ya aplicada.
+
+## 12. Documentación
+
+- `docs/01-vision/vision-v0.1.md`: visión, problema, objetivos y alcance.
+- `Pasos y guías/`: guías del equipo (Git, GitHub, IntelliJ, DataGrip, Postman, Swagger, arquitectura hexagonal, defensa individual).
+- `Laboratorios/Mapas Conceptuales/`: mapas conceptuales por bloque temático.
+- `Proyecto Final/fitclub-mobile/README_V3.md` y `ENTREGA_FINAL.md`: detalles de la app móvil.
+- Documentación del equipo en Notion:
+  - [Documentación oficial en Notion](https://app.notion.com/p/3e68c96c494981ffa550ea4e3c061821)
+  - [Tablero de proyecto en Notion](https://app.notion.com/p/e460159e6acb44ac98182893bc991c69)
 
 ## Integrantes del equipo
 

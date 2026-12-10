@@ -13,13 +13,15 @@ interface ModalProps {
     title: string;
     children: ReactNode;
     onClose: () => void;
+    busy?: boolean;
 }
 
 export function Modal({
                           open,
                           title,
                           children,
-                          onClose
+                          onClose,
+                          busy = false
                       }: ModalProps) {
 
     const dialogRef =
@@ -40,6 +42,7 @@ export function Modal({
             !dialog.open
         ) {
             dialog.showModal();
+            dialog.querySelector<HTMLElement>("[data-modal-initial-focus]")?.focus();
         }
 
         if (
@@ -57,7 +60,9 @@ export function Modal({
             aria-labelledby={titleId}
             onCancel={(event) => {
                 event.preventDefault();
-                onClose();
+                if (!busy) {
+                    onClose();
+                }
             }}
         >
             <header className="ui-modal__header">
@@ -70,6 +75,7 @@ export function Modal({
                     className="ui-modal__close"
                     aria-label="Cerrar"
                     onClick={onClose}
+                    disabled={busy}
                 >
                     ×
                 </button>
